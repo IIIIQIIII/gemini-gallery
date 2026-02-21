@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeonAI - Futuristic Image Generator</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+
+        :root {
+            --bg-color: #09090e;
+            --surface-color: #15151e;
+            --border-color: #2a2a35;
+            --text-main: #ffffff;
+            --text-muted: #a0a0b0;
+            --accent-1: #00f2fe;
+            --accent-2: #8a2be2;
+            --glow: 0 0 20px rgba(0, 242, 254, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        /* Glowing Background Orbs */
+        .glow-orb {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(138,43,226,0.15) 0%, rgba(0,0,0,0) 70%);
+            border-radius: 50%;
+            z-index: -1;
+            filter: blur(50px);
+        }
+        .orb-1 { top: -100px; left: -100px; }
+        .orb-2 { top: 40%; right: -200px; background: radial-gradient(circle, rgba(0,242,254,0.1) 0%, rgba(0,0,0,0) 70%); }
+
+        /* Sticky Navbar */
+        nav {
+            position: sticky;
+            top: 0;
+            width: 100%;
+            padding: 20px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(9, 9, 14, 0.8);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-decoration: none;
+            letter-spacing: -1px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-main);
+        }
+
+        .btn {
+            background: linear-gradient(90deg, var(--accent-2), var(--accent-1));
+            color: white;
+            padding: 10px 24px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: var(--glow);
+        }
+
+        .btn:hover {
+            box-shadow: 0 0 30px rgba(138, 43, 226, 0.6);
+            transform: translateY(-2px);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 0 5%;
+            margin-top: -60px;
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 20px;
+        }
+
+        .gradient-text {
+            background: linear-gradient(90deg, #fff, var(--accent-1), var(--accent-2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 200% auto;
+            animation: shine 4s linear infinite;
+        }
+
+        @keyframes shine {
+            to { background-position: 200% center; }
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin-bottom: 40px;
+        }
+
+        .generate-box {
+            display: flex;
+            width: 100%;
+            max-width: 700px;
+            background: rgba(21, 21, 30, 0.6);
+            border: 1px solid var(--border-color);
+            border-radius: 50px;
+            padding: 8px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            transition: border-color 0.3s;
+        }
+
+        .generate-box:focus-within {
+            border-color: var(--accent-1);
+            box-shadow: 0 0 20px rgba(0, 242, 254, 0.2);
+        }
+
+        .generate-box input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: white;
+            padding: 0 20px;
+            font-size: 1.1rem;
+        }
+
+        .generate-box input::placeholder {
+            color: #555566;
+        }
+
+        .generate-box button {
+            padding: 15px 30px;
+            font-size: 1rem;
+        }
+
+        /* Section Titles */
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 50px;
+            font-weight: 800;
+        }
+
+        /* How it Works */
+        .how-it-works {
+            padding: 100px 5%;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 40px 30px;
+            text-align: center;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-1), transparent);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            border-color: #3a3a45;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        .step-num {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, rgba(0,242,254,0.1), rgba(138,43,226,0.1));
+            border: 1px solid rgba(0, 242, 254, 0.3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--accent-1);
+            margin: 0 auto 20px;
+        }
+
+        .card h3 {
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .card p {
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        /* Pricing Section */
+        .pricing {
+            padding: 100px 5%;
+            background: linear-gradient(to bottom, var(--bg-color), #050508);
+        }
+
+        .pricing-card {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 50px 30px;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+        }
+
+        .pricing-card.popular {
+            border-color: var(--accent-2);
+            position: relative;
+            box-shadow: 0 0 30px rgba(138, 43, 226, 0.15);
+            transform: scale(1.05);
+        }
+
+        .badge {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(90deg, var(--accent-2), var(--accent-1));
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .price {
+            font-size: 3rem;
+            font-weight: 800;
+            margin: 20px 0;
+        }
+
+        .price span {
+            font-size: 1rem;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .features {
+            list-style: none;
+            margin: 30px 0;
+            flex: 1;
+        }
+
+        .features li {
+            margin-bottom: 15px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+        }
+
+        .features li::before {
+            content: '✓';
+            color: var(--accent-1);
+            margin-right: 10px;
+            font-weight: bold;
+        }
+
+        .pricing-btn {
+            width: 100%;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: transparent;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .pricing-btn:hover {
+            background: var(--border-color);
+        }
+
+        .popular .pricing-btn {
+            background: linear-gradient(90deg, var(--accent-2), var(--accent-1));
+            border: none;
+            box-shadow: var(--glow);
+        }
+
+        .popular .pricing-btn:hover {
+            box-shadow: 0 0 25px rgba(0, 242, 254, 0.5);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 40px 5%;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-muted);
+            background: #050508;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.5rem; }
+            .nav-links { display: none; }
+            .generate-box { flex-direction: column; border-radius: 20px; background: transparent; border: none; box-shadow: none; gap: 10px;}
+            .generate-box input { border-radius: 10px; padding: 20px; background: var(--surface-color); border: 1px solid var(--border-color); }
+            .generate-box button { border-radius: 10px; width: 100%; }
+            .pricing-card.popular { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+
+    <nav id="navbar">
+        <a href="#" class="logo">NeonAI</a>
+        <div class="nav-links">
+            <a href="#how-it-works">How it Works</a>
+            <a href="#pricing">Pricing</a>
+            <a href="#gallery">Gallery</a>
+        </div>
+        <a href="#login" class="btn">Sign In</a>
+    </nav>
+
+    <header class="hero">
+        <h1>Imagine It.<br><span class="gradient-text">We Generate It.</span></h1>
+        <p>Transform your ideas into stunning, high-resolution masterpieces in seconds using our next-generation AI image engine.</p>
+        
+        <form class="generate-box" onsubmit="event.preventDefault(); triggerGenerate();">
+            <input type="text" id="promptInput" placeholder="Describe what you want to see... e.g., 'A cyberpunk city in the rain'" required>
+            <button type="submit" class="btn">Generate ✨</button>
+        </form>
+    </header>
+
+    <section id="how-it-works" class="how-it-works">
+        <h2 class="section-title">Create in 3 Steps</h2>
+        <div class="grid">
+            <div class="card">
+                <div class="step-num">1</div>
+                <h3>Enter Prompt</h3>
+                <p>Type out your wildest imagination. Be as specific or as vague as you want—our AI understands context perfectly.</p>
+            </div>
+            <div class="card">
+                <div class="step-num">2</div>
+                <h3>Choose Style</h3>
+                <p>Select from Photorealistic, Anime, Cyberpunk, Oil Painting, and dozens of other custom trained aesthetics.</p>
+            </div>
+            <div class="card">
+                <div class="step-num">3</div>
+                <h3>Download</h3>
+                <p>Get up to 4 stunning 4K renders in under 5 seconds. Download, share, or seamlessly upscale with a click.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="pricing" class="pricing">
+        <h2 class="section-title">Unlock Infinite Creativity</h2>
+        <div class="grid">
+            <div class="pricing-card">
+                <h3>Starter</h3>
+                <div class="price">$0<span>/mo</span></div>
+                <ul class="features">
+                    <li>50 Generations / day</li>
+                    <li>Standard Resolution (1024px)</li>
+                    <li>Community Support</li>
+                    <li>Watermarked Images</li>
+                </ul>
+                <button class="pricing-btn">Get Started</button>
+            </div>
+            
+            <div class="pricing-card popular">
+                <div class="badge">Most Popular</div>
+                <h3>Pro Creator</h3>
+                <div class="price">$19<span>/mo</span></div>
+                <ul class="features">
+                    <li>Unlimited Generations</li>
+                    <li>4K Resolution & Upscaling</li>
+                    <li>Priority GPU Processing</li>
+                    <li>Commercial License</li>
+                </ul>
+                <button class="pricing-btn">Upgrade to Pro</button>
+            </div>
+
+            <div class="pricing-card">
+                <h3>Studio</h3>
+                <div class="price">$49<span>/mo</span></div>
+                <ul class="features">
+                    <li>Everything in Pro</li>
+                    <li>API Access</li>
+                    <li>Custom Model Training</li>
+                    <li>Dedicated Account Manager</li>
+                </ul>
+                <button class="pricing-btn">Contact Sales</button>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 NeonAI Inc. All rights reserved. Building the future of generative art.</p>
+    </footer>
+
+    <script>
+        // Sticky Navbar styling on scroll
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.style.background = 'rgba(9, 9, 14, 0.95)';
+                navbar.style.boxShadow = '0 4px 30px rgba(0, 0, 0, 0.5)';
+            } else {
+                navbar.style.background = 'rgba(9, 9, 14, 0.8)';
+                navbar.style.boxShadow = 'none';
+            }
+        });
+
+        // Generate Button Mock Functionality
+        function triggerGenerate() {
+            const btn = document.querySelector('.generate-box button');
+            const input = document.getElementById('promptInput').value;
+            const originalText = btn.innerHTML;
+            
+            btn.innerHTML = 'Generating... ⏳';
+            btn.style.opacity = '0.8';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+                btn.style.opacity = '1';
+                btn.disabled = false;
+                alert(`Mock Generation Complete for prompt: "${input}"\n\n(Sign in to see actual results!)`);
+            }, 1500);
+        }
+    </script>
+</body>
+</html>

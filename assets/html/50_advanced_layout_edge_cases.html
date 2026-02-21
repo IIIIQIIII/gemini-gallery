@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kanban Board</title>
+<style>
+    :root {
+        --bg-color: #f7f8f9;
+        --col-bg: #ebecf0;
+        --card-bg: #ffffff;
+        --text-main: #172b4d;
+        --text-muted: #5e6c84;
+        --primary: #0079bf;
+        --shadow: 0 1px 2px rgba(9, 30, 66, 0.25);
+        --shadow-hover: 0 4px 8px rgba(9, 30, 66, 0.15);
+        --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        
+        --label-red: #eb5a46;
+        --label-blue: #0079bf;
+        --label-green: #61bd4f;
+        --label-yellow: #f2d600;
+        --label-purple: #c377e0;
+    }
+
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    body {
+        font-family: var(--font);
+        background-color: var(--bg-color);
+        color: var(--text-main);
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        overflow: hidden;
+    }
+
+    header {
+        padding: 16px 24px;
+        background: white;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        font-weight: 600;
+        font-size: 1.2rem;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .board-container {
+        display: flex;
+        flex: 1;
+        padding: 24px;
+        gap: 16px;
+        overflow-x: auto;
+        align-items: flex-start;
+    }
+
+    .column {
+        background-color: var(--col-bg);
+        border-radius: 8px;
+        min-width: 300px;
+        max-width: 300px;
+        display: flex;
+        flex-direction: column;
+        max-height: 100%;
+    }
+
+    .column-header {
+        padding: 12px 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-weight: 600;
+        color: var(--text-main);
+    }
+
+    .badge {
+        background-color: #dfe1e6;
+        color: var(--text-main);
+        font-size: 0.8rem;
+        padding: 2px 8px;
+        border-radius: 12px;
+    }
+
+    .column-body {
+        padding: 0 8px;
+        flex: 1;
+        overflow-y: auto;
+        min-height: 50px;
+    }
+
+    .column-body.drag-over {
+        background-color: #e4e5e9;
+        border-radius: 4px;
+    }
+
+    .card {
+        background-color: var(--card-bg);
+        border-radius: 6px;
+        padding: 12px;
+        margin-bottom: 8px;
+        box-shadow: var(--shadow);
+        cursor: grab;
+        position: relative;
+        transition: box-shadow 0.2s;
+    }
+
+    .card:hover {
+        box-shadow: var(--shadow-hover);
+    }
+
+    .card.dragging {
+        opacity: 0.5;
+        cursor: grabbing;
+    }
+
+    .card-labels {
+        display: flex;
+        gap: 4px;
+        margin-bottom: 8px;
+        flex-wrap: wrap;
+    }
+
+    .label {
+        width: 40px;
+        height: 8px;
+        border-radius: 4px;
+    }
+
+    .card-content {
+        font-size: 0.95rem;
+        line-height: 1.4;
+        word-wrap: break-word;
+        padding-right: 20px;
+    }
+
+    .delete-btn {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        background: transparent;
+        border: none;
+        color: var(--text-muted);
+        cursor: pointer;
+        opacity: 0;
+        transition: opacity 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 4px;
+        padding: 4px;
+    }
+
+    .card:hover .delete-btn {
+        opacity: 1;
+    }
+
+    .delete-btn:hover {
+        background-color: #f4f5f7;
+        color: var(--label-red);
+    }
+
+    .add-card-wrapper {
+        padding: 8px 16px 12px;
+    }
+
+    .add-card-btn {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 8px;
+        border-radius: 4px;
+        transition: background 0.2s;
+    }
+
+    .add-card-btn:hover {
+        background-color: rgba(9, 30, 66, 0.08);
+        color: var(--text-main);
+    }
+
+    .add-card-form {
+        display: none;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .add-card-form.active {
+        display: flex;
+    }
+
+    .add-card-input {
+        width: 100%;
+        padding: 8px;
+        border-radius: 4px;
+        border: none;
+        box-shadow: inset 0 0 0 2px var(--primary);
+        font-family: inherit;
+        resize: none;
+        outline: none;
+    }
+
+    .add-card-actions {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .btn-save {
+        background-color: var(--primary);
+        color: white;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: 500;
+    }
+
+    .btn-save:hover {
+        background-color: #0065a0;
+    }
+
+    .btn-cancel {
+        background: transparent;
+        border: none;
+        color: var(--text-muted);
+        cursor: pointer;
+        font-size: 1.2rem;
+    }
+
+    .btn-cancel:hover {
+        color: var(--text-main);
+    }
+
+    /* Scrollbar styling */
+    ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+        background: #c1c7d0;
+        border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+        background: #a5adba;
+    }
+</style>
+</head>
+<body>
+
+<header>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="var(--primary)"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7V7h2v10zm4-5h-2V7h2v5zm4 3h-2V7h2v8z"/></svg>
+    Project Kanban
+</header>
+
+<div class="board-container">
+    <!-- To Do Column -->
+    <div class="column">
+        <div class="column-header">
+            <span>To Do</span>
+            <span class="badge" id="count-todo">0</span>
+        </div>
+        <div class="column-body" id="todo" data-status="todo">
+            <!-- Cards will be injected here -->
+        </div>
+        <div class="add-card-wrapper">
+            <div class="add-card-btn" onclick="showAddForm('todo')">+ Add a card</div>
+            <div class="add-card-form" id="form-todo">
+                <textarea class="add-card-input" id="input-todo" rows="3" placeholder="Enter a title for this card..."></textarea>
+                <div class="add-card-actions">
+                    <button class="btn-save" onclick="addCard('todo')">Add card</button>
+                    <button class="btn-cancel" onclick="hideAddForm('todo')">×</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- In Progress Column -->
+    <div class="column">
+        <div class="column-header">
+            <span>In Progress</span>
+            <span class="badge" id="count-inprogress">0</span>
+        </div>
+        <div class="column-body" id="inprogress" data-status="inprogress"></div>
+        <div class="add-card-wrapper">
+            <div class="add-card-btn" onclick="showAddForm('inprogress')">+ Add a card</div>
+            <div class="add-card-form" id="form-inprogress">
+                <textarea class="add-card-input" id="input-inprogress" rows="3" placeholder="Enter a title for this card..."></textarea>
+                <div class="add-card-actions">
+                    <button class="btn-save" onclick="addCard('inprogress')">Add card</button>
+                    <button class="btn-cancel" onclick="hideAddForm('inprogress')">×</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Review Column -->
+    <div class="column">
+        <div class="column-header">
+            <span>Review</span>
+            <span class="badge" id="count-review">0</span>
+        </div>
+        <div class="column-body" id="review" data-status="review"></div>
+        <div class="add-card-wrapper">
+            <div class="add-card-btn" onclick="showAddForm('review')">+ Add a card</div>
+            <div class="add-card-form" id="form-review">
+                <textarea class="add-card-input" id="input-review" rows="3" placeholder="Enter a title for this card..."></textarea>
+                <div class="add-card-actions">
+                    <button class="btn-save" onclick="addCard('review')">Add card</button>
+                    <button class="btn-cancel" onclick="hideAddForm('review')">×</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Done Column -->
+    <div class="column">
+        <div class="column-header">
+            <span>Done</span>
+            <span class="badge" id="count-done">0</span>
+        </div>
+        <div class="column-body" id="done" data-status="done"></div>
+        <div class="add-card-wrapper">
+            <div class="add-card-btn" onclick="showAddForm('done')">+ Add a card</div>
+            <div class="add-card-form" id="form-done">
+                <textarea class="add-card-input" id="input-done" rows="3" placeholder="Enter a title for this card..."></textarea>
+                <div class="add-card-actions">
+                    <button class="btn-save" onclick="addCard('done')">Add card</button>
+                    <button class="btn-cancel" onclick="hideAddForm('done')">×</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const labelColors = ['var(--label-red)', 'var(--label-blue)', 'var(--label-green)', 'var(--label-yellow)', 'var(--label-purple)'];
+
+    // Initial dummy data
+    const initialTasks = [
+        { id: '1', text: 'Research user personas', status: 'todo', labels: [labelColors[1], labelColors[3]] },
+        { id: '2', text: 'Design database schema', status: 'todo', labels: [labelColors[0]] },
+        { id: '3', text: 'Implement authentication', status: 'inprogress', labels: [labelColors[4]] },
+        { id: '4', text: 'Setup CI/CD pipeline', status: 'review', labels: [labelColors[2]] },
+        { id: '5', text: 'Initialize project repository', status: 'done', labels: [] },
+    ];
+
+    function createCardElement(task) {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.draggable = true;
+        card.id = `card-${task.id}`;
+
+        let labelsHTML = '';
+        if (task.labels && task.labels.length > 0) {
+            labelsHTML = '<div class="card-labels">';
+            task.labels.forEach(color => {
+                labelsHTML += `<span class="label" style="background-color: ${color}"></span>`;
+            });
+            labelsHTML += '</div>';
+        }
+
+        card.innerHTML = `
+            ${labelsHTML}
+            <div class="card-content">${task.text}</div>
+            <button class="delete-btn" onclick="deleteCard('${task.id}', this)" aria-label="Delete card">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+            </button>
+        `;
+
+        card.addEventListener('dragstart', handleDragStart);
+        card.addEventListener('dragend', handleDragEnd);
+
+        return card;
+    }
+
+    function renderInitial() {
+        initialTasks.forEach(task => {
+            const col = document.getElementById(task.status);
+            if(col) col.appendChild(createCardElement(task));
+        });
+        updateCounts();
+    }
+
+    // Drag and Drop functionality
+    const columns = document.querySelectorAll('.column-body');
+    let draggedCard = null;
+
+    function handleDragStart(e) {
+        draggedCard = this;
+        setTimeout(() => this.classList.add('dragging'), 0);
+    }
+
+    function handleDragEnd(e) {
+        this.classList.remove('dragging');
+        draggedCard = null;
+        updateCounts();
+        columns.forEach(col => col.classList.remove('drag-over'));
+    }
+
+    columns.forEach(col => {
+        col.addEventListener('dragover', e => {
+            e.preventDefault();
+            col.classList.add('drag-over');
+            const afterElement = getDragAfterElement(col, e.clientY);
+            if (afterElement == null) {
+                col.appendChild(draggedCard);
+            } else {
+                col.insertBefore(draggedCard, afterElement);
+            }
+        });
+
+        col.addEventListener('dragleave', e => {
+            col.classList.remove('drag-over');
+        });
+
+        col.addEventListener('drop', e => {
+            e.preventDefault();
+            col.classList.remove('drag-over');
+            // updateCounts handled in dragend
+        });
+    });
+
+    function getDragAfterElement(container, y) {
+        const draggableElements = [...container.querySelectorAll('.card:not(.dragging)')];
+        return draggableElements.reduce((closest, child) => {
+            const box = child.getBoundingClientRect();
+            const offset = y - box.top - box.height / 2;
+            if (offset < 0 && offset > closest.offset) {
+                return { offset: offset, element: child };
+            } else {
+                return closest;
+            }
+        }, { offset: Number.NEGATIVE_INFINITY }).element;
+    }
+
+    function updateCounts() {
+        ['todo', 'inprogress', 'review', 'done'].forEach(status => {
+            const count = document.getElementById(status).children.length;
+            document.getElementById(`count-${status}`).innerText = count;
+        });
+    }
+
+    // Form Interactions
+    function showAddForm(columnId) {
+        document.getElementById(`form-${columnId}`).previousElementSibling.style.display = 'none';
+        const form = document.getElementById(`form-${columnId}`);
+        form.classList.add('active');
+        document.getElementById(`input-${columnId}`).focus();
+    }
+
+    function hideAddForm(columnId) {
+        const form = document.getElementById(`form-${columnId}`);
+        form.classList.remove('active');
+        form.previousElementSibling.style.display = 'flex';
+        document.getElementById(`input-${columnId}`).value = '';
+    }
+
+    function addCard(columnId) {
+        const input = document.getElementById(`input-${columnId}`);
+        const text = input.value.trim();
+        if (!text) return;
+
+        // Give it 0 to 2 random labels
+        const numLabels = Math.floor(Math.random() * 3);
+        const cardLabels = [];
+        for(let i=0; i<numLabels; i++) {
+            const rndColor = labelColors[Math.floor(Math.random() * labelColors.length)];
+            if(!cardLabels.includes(rndColor)) cardLabels.push(rndColor);
+        }
+
+        const newTask = {
+            id: Date.now().toString(),
+            text: text,
+            status: columnId,
+            labels: cardLabels
+        };
+
+        const card = createCardElement(newTask);
+        document.getElementById(columnId).appendChild(card);
+        hideAddForm(columnId);
+        updateCounts();
+    }
+
+    function deleteCard(id, btnElement) {
+        const card = btnElement.closest('.card');
+        card.remove();
+        updateCounts();
+    }
+
+    // Add card on Enter key
+    document.querySelectorAll('.add-card-input').forEach(input => {
+        input.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                const colId = this.id.split('-')[1];
+                addCard(colId);
+            }
+        });
+    });
+
+    // Run initialization
+    renderInitial();
+</script>
+</body>
+</html>

@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SyncMeet - Next Gen Video Conferencing</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #4c1d95 0%, #1e3a8a 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+            border-radius: 20px;
+        }
+
+        header {
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--glass-border);
+            background: rgba(76, 29, 149, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo svg {
+            width: 30px;
+            height: 30px;
+            fill: #fff;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 50px 20px;
+        }
+
+        /* Hero Section */
+        .hero {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 50px;
+            margin-top: 50px;
+            flex-wrap: wrap;
+        }
+
+        .hero-text {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .hero-text h1 {
+            font-size: 3.5rem;
+            line-height: 1.2;
+            margin-bottom: 20px;
+        }
+
+        .hero-text p {
+            font-size: 1.2rem;
+            opacity: 0.8;
+            margin-bottom: 30px;
+        }
+
+        .hero-mockup {
+            flex: 1;
+            min-width: 350px;
+            padding: 20px;
+        }
+
+        .video-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .video-participant {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .video-participant img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.7;
+        }
+
+        .participant-name {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            background: rgba(0,0,0,0.5);
+            padding: 4px 8px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+        }
+
+        /* Features Section */
+        .features {
+            margin-top: 100px;
+            text-align: center;
+        }
+
+        .features h2 {
+            font-size: 2.5rem;
+            margin-bottom: 50px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+        }
+
+        .feature-card {
+            padding: 30px;
+            text-align: left;
+            transition: transform 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .feature-icon svg {
+            width: 24px;
+            height: 24px;
+            fill: #fff;
+        }
+
+        .feature-card h3 {
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .feature-card p {
+            opacity: 0.8;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        /* Marquee Section */
+        .integrations {
+            margin-top: 100px;
+            overflow: hidden;
+            padding: 40px 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+        }
+
+        .integrations h3 {
+            text-align: center;
+            margin-bottom: 30px;
+            opacity: 0.8;
+        }
+
+        .marquee {
+            display: flex;
+            width: 200%;
+            animation: marquee 20s linear infinite;
+        }
+
+        .marquee-content {
+            display: flex;
+            justify-content: space-around;
+            width: 50%;
+            align-items: center;
+        }
+
+        .integration-logo {
+            font-size: 1.5rem;
+            font-weight: 600;
+            opacity: 0.6;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* Downloads Section */
+        .downloads {
+            margin-top: 100px;
+            margin-bottom: 100px;
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .downloads h2 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+
+        .downloads p {
+            opacity: 0.8;
+            margin-bottom: 40px;
+        }
+
+        .download-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px 30px;
+            color: #fff;
+            text-decoration: none;
+            font-weight: 600;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: rgba(255,255,255,0.2);
+            transform: scale(1.05);
+        }
+
+        .btn svg {
+            width: 20px;
+            height: 20px;
+            fill: #fff;
+        }
+
+        @media (max-width: 768px) {
+            .hero-text h1 { font-size: 2.5rem; }
+            header { padding: 15px 20px; }
+            .hero { flex-direction: column; text-align: center; }
+            .feature-card { text-align: center; }
+            .feature-icon { margin: 0 auto 20px auto; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <svg viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+            SyncMeet
+        </div>
+        <div>
+            <a href="#download" class="glass btn" style="padding: 10px 20px; font-size: 0.9rem;">Get Started</a>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="hero-text">
+                <h1>Crystal Clear Connections. Anywhere.</h1>
+                <p>Experience zero-latency, high-definition video conferencing built for modern teams. Secure, seamless, and beautifully designed.</p>
+                <a href="#download" class="glass btn" style="display: inline-flex;">Start a Free Meeting</a>
+            </div>
+            
+            <div class="hero-mockup glass">
+                <div class="video-grid">
+                    <div class="video-participant">
+                        <div style="background: linear-gradient(45deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%); width: 100%; height: 100%;"></div>
+                        <span class="participant-name">Alex M.</span>
+                    </div>
+                    <div class="video-participant">
+                        <div style="background: linear-gradient(120deg, #84fab0 0%, #8fd3f4 100%); width: 100%; height: 100%;"></div>
+                        <span class="participant-name">Sarah J.</span>
+                    </div>
+                    <div class="video-participant">
+                        <div style="background: linear-gradient(to top, #cfd9df 0%, #e2ebf0 100%); width: 100%; height: 100%;"></div>
+                        <span class="participant-name">David L.</span>
+                    </div>
+                    <div class="video-participant">
+                        <div style="background: linear-gradient(to right, #fa709a 0%, #fee140 100%); width: 100%; height: 100%;"></div>
+                        <span class="participant-name">You</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section class="features">
+            <h2>Why Choose SyncMeet?</h2>
+            <div class="features-grid">
+                <div class="feature-card glass">
+                    <div class="feature-icon">
+                        <svg viewBox="0 0 24 24"><path d="M12 17c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm6-9h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM8.9 6c0-1.71 1.39-3.1 3.1-3.1s3.1 1.39 3.1 3.1v2H8.9V6z"/></svg>
+                    </div>
+                    <h3>End-to-End Encryption</h3>
+                    <p>Your meetings stay strictly between you and your participants. Security is our foundation.</p>
+                </div>
+                <div class="feature-card glass">
+                    <div class="feature-icon">
+                        <svg viewBox="0 0 24 24"><path d="M21 3H3c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H3V5h18v14zm-10-7h9v6h-9z"/></svg>
+                    </div>
+                    <h3>Screen Sharing</h3>
+                    <p>Share your screen, a specific window, or a tab with ultra-low latency and 4K quality.</p>
+                </div>
+                <div class="feature-card glass">
+                    <div class="feature-icon">
+                        <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z"/></svg>
+                    </div>
+                    <h3>AI Background Blur</h3>
+                    <p>Keep the focus on you. Intelligent background blurring and replacement built-in.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Integrations Marquee -->
+    <section class="integrations">
+        <h3>Seamlessly integrates with your workflow</h3>
+        <div class="marquee">
+            <div class="marquee-content">
+                <div class="integration-logo">❖ Slack</div>
+                <div class="integration-logo">📅 Google Calendar</div>
+                <div class="integration-logo">☑ Trello</div>
+                <div class="integration-logo"> Notion</div>
+                <div class="integration-logo">⚡ Zapier</div>
+            </div>
+            <div class="marquee-content">
+                <div class="integration-logo">❖ Slack</div>
+                <div class="integration-logo">📅 Google Calendar</div>
+                <div class="integration-logo">☑ Trello</div>
+                <div class="integration-logo"> Notion</div>
+                <div class="integration-logo">⚡ Zapier</div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        <!-- Download Section -->
+        <section class="downloads glass" id="download">
+            <h2>Ready to transform your meetings?</h2>
+            <p>Download SyncMeet for your favorite device and get started for free.</p>
+            <div class="download-buttons">
+                <!-- Windows -->
+                <a href="#" class="btn glass">
+                    <svg viewBox="0 0 24 24"><path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801"/></svg>
+                    Windows
+                </a>
+                <!-- Mac -->
+                <a href="#" class="btn glass">
+                    <svg viewBox="0 0 24 24"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13.12 4.23c.66-.82 1.11-1.96.99-3.1-.98.04-2.2.66-2.88 1.48-.6.71-1.15 1.88-1.01 3 .01 0 .01.01.02.01 1.05.04 2.21-.57 2.88-1.39z"/></svg>
+                    macOS
+                </a>
+                <!-- iOS -->
+                <a href="#" class="btn glass">
+                    <svg viewBox="0 0 24 24"><path d="M15.5 1h-8C6.12 1 5 2.12 5 3.5v17C5 21.88 6.12 23 7.5 23h8c1.38 0 2.5-1.12 2.5-2.5v-17C18 2.12 16.88 1 15.5 1zm-4 21c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4.5-4H7V4h9v14z"/></svg>
+                    iOS
+                </a>
+                <!-- Android -->
+                <a href="#" class="btn glass">
+                    <svg viewBox="0 0 24 24"><path d="M17.523 15.3414c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.5511 0 .9993.4482.9993.9993.0004.5511-.4482.9997-.9993.9997m-11.046 0c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.5511 0 .9993.4482.9993.9993 0 .5511-.4482.9997-.9993.9997m11.4045-6.02l1.9973-3.4592c.0411-.0718.0163-.1625-.0544-.2031-.0718-.0422-.1625-.0163-.2036.0544l-2.0418 3.5354c-1.4877-.6814-3.1764-1.0573-4.965-1.0573-1.7915 0-3.483.3759-4.9737 1.0573l-2.0385-3.5354c-.0411-.0707-.1318-.0966-.2036-.0544-.0707.0406-.0955.1313-.0544.2031l1.9973 3.4592C2.6782 11.4506.5057 15.3338.1678 19.8242h23.6644c-.3379-4.4904-2.5104-8.3736-6.1733-10.5028"/></svg>
+                    Android
+                </a>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+    </script>
+</body>
+</html>

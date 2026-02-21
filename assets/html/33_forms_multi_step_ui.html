@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Application Form</title>
+    <style>
+        :root {
+            --primary-color: #0056b3;
+            --primary-hover: #004494;
+            --bg-color: #f4f7f6;
+            --border-color: #ccc;
+            --text-color: #333;
+            --danger-color: #dc3545;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 2.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border-top: 5px solid var(--primary-color);
+        }
+
+        h1 {
+            margin-top: 0;
+            color: #1a1a1a;
+            font-size: 2rem;
+            border-bottom: 2px solid var(--bg-color);
+            padding-bottom: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        h2 {
+            font-size: 1.25rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 0.5rem;
+        }
+
+        .section {
+            margin-bottom: 2.5rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"],
+        input[type="date"],
+        textarea {
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: border-color 0.2s ease;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(0, 86, 179, 0.1);
+        }
+
+        /* Work Experience Repeater */
+        .experience-item {
+            background: #fdfdfd;
+            border: 1px solid #eee;
+            padding: 1.5rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+
+        .remove-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            color: var(--danger-color);
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .remove-btn:hover {
+            text-decoration: underline;
+        }
+
+        .btn-secondary {
+            background-color: #e9ecef;
+            color: #333;
+            border: 1px solid #ccc;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background-color: #dde0e3;
+        }
+
+        /* Skills Tags */
+        .tags-input-container {
+            border: 1px solid var(--border-color);
+            padding: 0.5rem;
+            border-radius: 4px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            min-height: 45px;
+            cursor: text;
+        }
+
+        .tags-input-container:focus-within {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(0, 86, 179, 0.1);
+        }
+
+        .tag {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 3px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tag span {
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .tags-input-container input {
+            border: none;
+            outline: none;
+            padding: 0;
+            flex-grow: 1;
+            font-size: 1rem;
+            min-width: 150px;
+        }
+
+        .tags-input-container input:focus {
+            box-shadow: none;
+        }
+
+        /* File Upload Drag & Drop */
+        .file-upload-area {
+            border: 2px dashed var(--border-color);
+            border-radius: 6px;
+            padding: 2rem;
+            text-align: center;
+            background-color: #fafafa;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .file-upload-area.dragover {
+            border-color: var(--primary-color);
+            background-color: rgba(0, 86, 179, 0.05);
+        }
+
+        .file-upload-area input[type="file"] {
+            display: none;
+        }
+
+        .file-upload-icon {
+            font-size: 2rem;
+            color: #888;
+            margin-bottom: 1rem;
+        }
+
+        /* Cover Letter */
+        .char-count {
+            text-align: right;
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 0.25rem;
+        }
+
+        /* Submit Button */
+        .btn-submit {
+            background-color: var(--primary-color);
+            color: #fff;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        .btn-submit:hover {
+            background-color: var(--primary-hover);
+        }
+
+        @media (max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Application for Employment</h1>
+    <form id="applicationForm">
+
+        <!-- Personal Details -->
+        <div class="section">
+            <h2>1. Personal Details</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="firstName">First Name</label>
+                    <input type="text" id="firstName" name="firstName" required>
+                </div>
+                <div class="form-group">
+                    <label for="lastName">Last Name</label>
+                    <input type="text" id="lastName" name="lastName" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" id="phone" name="phone" required>
+                </div>
+            </div>
+        </div>
+
+        <!-- Work Experience -->
+        <div class="section">
+            <h2>2. Work Experience</h2>
+            <div id="experienceContainer">
+                <div class="experience-item">
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label>Job Title</label>
+                            <input type="text" name="jobTitle[]" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Company</label>
+                            <input type="text" name="company[]" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Duration (e.g. 2018 - 2022)</label>
+                            <input type="text" name="duration[]" required>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button type="button" class="btn-secondary" id="addExperienceBtn">+ Add Another Experience</button>
+        </div>
+
+        <!-- Skills -->
+        <div class="section">
+            <h2>3. Skills</h2>
+            <div class="form-group full-width">
+                <label>Key Skills (Press Enter or Comma to add)</label>
+                <div class="tags-input-container" id="tagsContainer">
+                    <input type="text" id="skillInput" placeholder="Add a skill...">
+                </div>
+                <input type="hidden" id="skillsHidden" name="skills">
+            </div>
+        </div>
+
+        <!-- Resume Upload -->
+        <div class="section">
+            <h2>4. Resume / CV</h2>
+            <div class="form-group full-width">
+                <div class="file-upload-area" id="dropZone">
+                    <div class="file-upload-icon">📄</div>
+                    <p id="dropZoneText">Drag & drop your resume here, or click to browse</p>
+                    <input type="file" id="resumeUpload" name="resume" accept=".pdf,.doc,.docx" required>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cover Letter -->
+        <div class="section">
+            <h2>5. Cover Letter</h2>
+            <div class="form-group full-width">
+                <label for="coverLetter">Introduce yourself and explain why you're a great fit</label>
+                <textarea id="coverLetter" name="coverLetter" rows="6" maxlength="2000" placeholder="Write your cover letter here..."></textarea>
+                <div class="char-count"><span id="charCount">0</span> / 2000 characters</div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn-submit">Submit Application</button>
+
+    </form>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+        // --- Work Experience Repeater ---
+        const experienceContainer = document.getElementById('experienceContainer');
+        const addExperienceBtn = document.getElementById('addExperienceBtn');
+
+        addExperienceBtn.addEventListener('click', () => {
+            const newItem = document.createElement('div');
+            newItem.className = 'experience-item';
+            newItem.innerHTML = `
+                <button type="button" class="remove-btn">Remove</button>
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label>Job Title</label>
+                        <input type="text" name="jobTitle[]" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Company</label>
+                        <input type="text" name="company[]" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Duration</label>
+                        <input type="text" name="duration[]" required>
+                    </div>
+                </div>
+            `;
+            experienceContainer.appendChild(newItem);
+        });
+
+        experienceContainer.addEventListener('click', (e) => {
+            if (e.target.classList.contains('remove-btn')) {
+                e.target.closest('.experience-item').remove();
+            }
+        });
+
+        // --- Skills Tag Input ---
+        const tagsContainer = document.getElementById('tagsContainer');
+        const skillInput = document.getElementById('skillInput');
+        const skillsHidden = document.getElementById('skillsHidden');
+        let tags = [];
+
+        function updateTags() {
+            // Remove existing tag elements
+            document.querySelectorAll('.tag').forEach(tag => tag.remove());
+            
+            // Re-render tags
+            tags.forEach((tagText, index) => {
+                const tagEl = document.createElement('div');
+                tagEl.className = 'tag';
+                tagEl.innerHTML = `${tagText} <span data-index="${index}">&times;</span>`;
+                tagsContainer.insertBefore(tagEl, skillInput);
+            });
+            
+            skillsHidden.value = tags.join(',');
+        }
+
+        skillInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ',') {
+                e.preventDefault();
+                const value = skillInput.value.trim().replace(/,/g, '');
+                if (value && !tags.includes(value)) {
+                    tags.push(value);
+                    updateTags();
+                }
+                skillInput.value = '';
+            } else if (e.key === 'Backspace' && skillInput.value === '' && tags.length > 0) {
+                tags.pop();
+                updateTags();
+            }
+        });
+
+        tagsContainer.addEventListener('click', (e) => {
+            if (e.target.tagName === 'SPAN' && e.target.parentElement.classList.contains('tag')) {
+                const index = e.target.getAttribute('data-index');
+                tags.splice(index, 1);
+                updateTags();
+            } else {
+                skillInput.focus();
+            }
+        });
+
+        // --- Drag and Drop File Upload ---
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('resumeUpload');
+        const dropZoneText = document.getElementById('dropZoneText');
+
+        dropZone.addEventListener('click', () => fileInput.click());
+
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => dropZone.classList.add('dragover'), false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => dropZone.classList.remove('dragover'), false);
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            fileInput.files = files;
+            updateFileName(files[0].name);
+        });
+
+        fileInput.addEventListener('change', function() {
+            if (this.files && this.files.length > 0) {
+                updateFileName(this.files[0].name);
+            }
+        });
+
+        function updateFileName(name) {
+            dropZoneText.innerHTML = `<strong>Selected file:</strong> ${name}`;
+        }
+
+        // --- Cover Letter Character Count ---
+        const coverLetter = document.getElementById('coverLetter');
+        const charCount = document.getElementById('charCount');
+
+        coverLetter.addEventListener('input', () => {
+            charCount.textContent = coverLetter.value.length;
+        });
+
+        // --- Form Submission Prevention (for demo) ---
+        document.getElementById('applicationForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('Application submitted successfully!');
+        });
+    });
+</script>
+</body>
+</html>

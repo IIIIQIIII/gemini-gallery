@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SYS_API_PLATFORM // DOCS</title>
+    <style>
+        :root {
+            --bg-base: #050505;
+            --bg-panel: #111111;
+            --bg-hover: #1a1a1a;
+            --color-primary: #00ff41;
+            --color-primary-dim: rgba(0, 255, 65, 0.2);
+            --color-text: #c8c8c8;
+            --color-text-muted: #666666;
+            --border-color: #333333;
+            --syntax-keyword: #ff7b72;
+            --syntax-string: #a5d6ff;
+            --syntax-comment: #8b949e;
+            --syntax-func: #d2a8ff;
+            
+            --font-mono: 'Courier New', Courier, 'Lucida Sans Typewriter', 'Lucida Typewriter', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--color-text);
+            font-family: var(--font-mono);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-base); }
+        ::-webkit-scrollbar-thumb { background: var(--border-color); }
+        ::-webkit-scrollbar-thumb:hover { background: var(--color-primary); }
+
+        /* Typography & Utilities */
+        h1, h2, h3, h4 { color: #ffffff; font-weight: normal; }
+        .text-green { color: var(--color-primary); }
+        .text-muted { color: var(--color-text-muted); }
+        .blink { animation: blinker 1s linear infinite; }
+        @keyframes blinker { 50% { opacity: 0; } }
+
+        /* Layout */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Navigation */
+        nav {
+            border-bottom: 1px solid var(--border-color);
+            padding: 20px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(5, 5, 5, 0.9);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--color-primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-links a {
+            color: var(--color-text);
+            text-decoration: none;
+            margin-left: 20px;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--color-primary);
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 80px 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            align-items: center;
+        }
+
+        .hero-content h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        .hero-content p {
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            color: var(--color-text-muted);
+        }
+
+        .btn {
+            display: inline-block;
+            background: transparent;
+            color: var(--color-primary);
+            border: 1px solid var(--color-primary);
+            padding: 12px 24px;
+            font-family: var(--font-mono);
+            font-size: 1rem;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s;
+            text-transform: uppercase;
+        }
+
+        .btn:hover {
+            background: var(--color-primary-dim);
+            box-shadow: 0 0 15px var(--color-primary-dim);
+        }
+
+        /* Terminal Preview */
+        .terminal {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+
+        .terminal-header {
+            background: #1a1a1a;
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .terminal-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        .dot.red { background: #ff5f56; }
+        .dot.yellow { background: #ffbd2e; }
+        .dot.green { background: #27c93f; }
+
+        .terminal-tabs {
+            display: flex;
+            gap: 15px;
+        }
+
+        .tab {
+            color: var(--color-text-muted);
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: color 0.2s;
+        }
+
+        .tab.active {
+            color: var(--color-primary);
+        }
+
+        .terminal-body {
+            padding: 20px;
+            position: relative;
+            min-height: 250px;
+        }
+
+        pre {
+            margin: 0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        code {
+            font-family: var(--font-mono);
+            font-size: 0.95rem;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--bg-base);
+            border: 1px solid var(--border-color);
+            color: var(--color-text);
+            padding: 5px 10px;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            cursor: pointer;
+            border-radius: 3px;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            border-color: var(--color-primary);
+            color: var(--color-primary);
+        }
+
+        /* Stats Section */
+        .stats {
+            padding: 60px 0;
+            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+            background: repeating-linear-gradient(
+                45deg,
+                var(--bg-base),
+                var(--bg-base) 10px,
+                #080808 10px,
+                #080808 20px
+            );
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            text-align: center;
+        }
+
+        .stat-card {
+            background: var(--bg-panel);
+            padding: 30px;
+            border: 1px solid var(--border-color);
+            transition: transform 0.3s, border-color 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--color-primary);
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            color: var(--color-primary);
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: baseline;
+        }
+
+        .stat-suffix {
+            font-size: 1.5rem;
+            margin-left: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--color-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* Endpoints Section */
+        .endpoints {
+            padding: 80px 0;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .section-title::before {
+            content: '>';
+            color: var(--color-primary);
+        }
+
+        .endpoints-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .endpoint-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 25px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .endpoint-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 3px;
+            height: 100%;
+            background: var(--border-color);
+            transition: background 0.3s;
+        }
+
+        .endpoint-card:hover {
+            border-color: var(--color-primary-dim);
+            box-shadow: 0 5px 20px rgba(0, 255, 65, 0.05);
+        }
+
+        .endpoint-card:hover::before {
+            background: var(--color-primary);
+        }
+
+        .endpoint-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .method {
+            font-size: 0.8rem;
+            font-weight: bold;
+            padding: 4px 8px;
+            border-radius: 3px;
+            color: #000;
+        }
+
+        .method.get { background: #56b6c2; }
+        .method.post { background: #98c379; }
+        .method.put { background: #e5c07b; }
+        .method.delete { background: #e06c75; }
+
+        .route {
+            font-size: 1.1rem;
+            color: #fff;
+        }
+
+        .endpoint-desc {
+            font-size: 0.9rem;
+            color: var(--color-text-muted);
+            margin-bottom: 20px;
+        }
+
+        .endpoint-card pre {
+            background: var(--bg-base);
+            padding: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 0.85rem;
+            color: var(--color-text);
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--border-color);
+            padding: 40px 0;
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--color-text-muted);
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .hero { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+
+        /* Syntax Highlighting Classes */
+        .token.keyword { color: var(--syntax-keyword); }
+        .token.string { color: var(--syntax-string); }
+        .token.comment { color: var(--syntax-comment); }
+        .token.function { color: var(--syntax-func); }
+        .token.property { color: #79c0ff; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="container" style="display: flex; justify-content: space-between; width: 100%;">
+            <a href="#" class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="4 17 10 11 4 5"></polyline>
+                    <line x1="12" y1="19" x2="20" y2="19"></line>
+                </svg>
+                SYS_API_PLATFORM <span class="blink">_</span>
+            </a>
+            <div class="nav-links">
+                <a href="#docs">Docs</a>
+                <a href="#endpoints">Endpoints</a>
+                <a href="#pricing">Pricing</a>
+                <a href="#login" class="text-green">[ LOGIN ]</a>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="hero container">
+            <div class="hero-content">
+                <h1 class="text-green">Build Faster With Native System APIs</h1>
+                <p>Integrate core infrastructure directly into your stack. Lightning-fast response times, terminal-grade reliability, and unmetered throughput for scalable applications.</p>
+                <div style="display: flex; gap: 15px;">
+                    <a href="#generate-key" class="btn">Generate API Key</a>
+                    <a href="#docs" class="btn" style="border-color: var(--border-color); color: var(--color-text);">View Docs</a>
+                </div>
+            </div>
+            
+            <div class="terminal">
+                <div class="terminal-header">
+                    <div class="terminal-dots">
+                        <div class="dot red"></div>
+                        <div class="dot yellow"></div>
+                        <div class="dot green"></div>
+                    </div>
+                    <div class="terminal-tabs">
+                        <span class="tab active" onclick="switchLang('js')">Node.js</span>
+                        <span class="tab" onclick="switchLang('py')">Python</span>
+                        <span class="tab" onclick="switchLang('curl')">cURL</span>
+                    </div>
+                </div>
+                <div class="terminal-body">
+                    <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+                    <pre><code id="code-block"></code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stats Section -->
+        <section class="stats" id="stats">
+            <div class="container stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number">
+                        <span class="counter" data-target="99">0</span>
+                        <span class="stat-suffix">.99%</span>
+                    </div>
+                    <div class="stat-label">Guaranteed Uptime</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">
+                        <span class="counter" data-target="250">0</span>
+                        <span class="stat-suffix">M+</span>
+                    </div>
+                    <div class="stat-label">Requests / Second</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">
+                        <span class="counter" data-target="12">0</span>
+                        <span class="stat-suffix">ms</span>
+                    </div>
+                    <div class="stat-label">Average Latency</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Endpoints Section -->
+        <section class="endpoints container" id="endpoints">
+            <h2 class="section-title">Core Endpoints</h2>
+            <div class="endpoints-grid">
+                
+                <!-- Card 1 -->
+                <div class="endpoint-card">
+                    <div class="endpoint-header">
+                        <span class="method get">GET</span>
+                        <span class="route">/v1/system/status</span>
+                    </div>
+                    <p class="endpoint-desc">Retrieve real-time telemetry and operational status of cluster nodes.</p>
+                    <pre><code>{
+  <span class="token property">"status"</span>: <span class="token string">"operational"</span>,
+  <span class="token property">"nodes_active"</span>: <span class="token keyword">1024</span>,
+  <span class="token property">"load_avg"</span>: [<span class="token keyword">0.12</span>, <span class="token keyword">0.05</span>, <span class="token keyword">0.01</span>]
+}</code></pre>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="endpoint-card">
+                    <div class="endpoint-header">
+                        <span class="method post">POST</span>
+                        <span class="route">/v1/compute/allocate</span>
+                    </div>
+                    <p class="endpoint-desc">Provision ephemeral compute instances securely configured via payload.</p>
+                    <pre><code>{
+  <span class="token property">"cpu_cores"</span>: <span class="token keyword">8</span>,
+  <span class="token property">"memory_gb"</span>: <span class="token keyword">32</span>,
+  <span class="token property">"region"</span>: <span class="token string">"us-east-1"</span>
+}</code></pre>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="endpoint-card">
+                    <div class="endpoint-header">
+                        <span class="method delete">DEL</span>
+                        <span class="route">/v1/compute/terminate</span>
+                    </div>
+                    <p class="endpoint-desc">Deallocate resources and scrub active memory states securely.</p>
+                    <pre><code>{
+  <span class="token property">"instance_id"</span>: <span class="token string">"i-0x8f7a93"</span>,
+  <span class="token property">"force"</span>: <span class="token keyword">true</span>
+}</code></pre>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>> SYS_API_PLATFORM v1.4.2 // ALL SYSTEMS NOMINAL</p>
+            <p style="margin-top: 10px;">&copy; 2026 Core Infrastructure Corp.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Code Snippet Data
+        const codeSnippets = {
+            js: `// Initialize System Client
+const { SysClient } = require('@sys/api');
+
+const client = new SysClient({
+  apiKey: process.env.SYS_API_KEY,
+  region: 'us-east'
+});
+
+// Fetch active compute instances
+async function getInstances() {
+  try {
+    const nodes = await client.compute.list();
+    console.log(\`Active nodes: \${nodes.length}\`);
+    return nodes;
+  } catch (err) {
+    console.error('Connection failed:', err);
+  }
+}
+
+getInstances();`,
+            py: `# Initialize System Client
+import os
+from sys_api import SysClient
+
+client = SysClient(
+    api_key=os.getenv("SYS_API_KEY"),
+    region="us-east"
+)
+
+# Fetch active compute instances
+def get_instances():
+    try:
+        nodes = client.compute.list()
+        print(f"Active nodes: {len(nodes)}")
+        return nodes
+    except Exception as err:
+        print(f"Connection failed: {err}")
+
+get_instances()`,
+            curl: `# Fetch active compute instances
+curl -X GET "https://api.sysplatform.com/v1/compute" \\
+  -H "Authorization: Bearer $SYS_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "region": "us-east",
+    "limit": 100
+  }'`
+        };
+
+        // Simple Syntax Highlighter
+        function highlightSyntax(code, lang) {
+            let highlighted = code
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+
+            if (lang === 'js') {
+                highlighted = highlighted
+                    .replace(/(\/\/.*)/g, '<span class="token comment">$1</span>')
+                    .replace(/("|`|')(.*?)("|`|')/g, '<span class="token string">$1$2$3</span>')
+                    .replace(/\b(const|let|var|require|async|await|function|try|catch|return|new)\b/g, '<span class="token keyword">$1</span>')
+                    .replace(/\b(console|process)\b/g, '<span class="token property">$1</span>');
+            } else if (lang === 'py') {
+                highlighted = highlighted
+                    .replace(/(#.*)/g, '<span class="token comment">$1</span>')
+                    .replace(/("|')(.*?)("|')/g, '<span class="token string">$1$2$3</span>')
+                    .replace(/\b(import|from|def|try|except|return|as)\b/g, '<span class="token keyword">$1</span>')
+                    .replace(/\b(print|len|os)\b/g, '<span class="token property">$1</span>');
+            } else if (lang === 'curl') {
+                highlighted = highlighted
+                    .replace(/(#.*)/g, '<span class="token comment">$1</span>')
+                    .replace(/("|')(.*?)("|')/g, '<span class="token string">$1$2$3</span>')
+                    .replace(/\b(curl|-X|-H|-d|GET|POST)\b/g, '<span class="token keyword">$1</span>');
+            }
+
+            return highlighted;
+        }
+
+        let currentLang = 'js';
+
+        // Switch Language Tab
+        function switchLang(lang) {
+            currentLang = lang;
+            
+            // Update tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+                if(tab.innerText.toLowerCase().includes(lang) || (lang === 'js' && tab.innerText === 'Node.js')) {
+                    tab.classList.add('active');
+                }
+            });
+
+            // Update code
+            const codeBlock = document.getElementById('code-block');
+            codeBlock.innerHTML = highlightSyntax(codeSnippets[lang], lang);
+            codeBlock.setAttribute('data-raw', codeSnippets[lang]);
+        }
+
+        // Copy to Clipboard
+        function copyCode(btn) {
+            const rawCode = document.getElementById('code-block').getAttribute('data-raw');
+            navigator.clipboard.writeText(rawCode).then(() => {
+                const originalText = btn.innerText;
+                btn.innerText = 'COPIED!';
+                btn.style.color = 'var(--bg-base)';
+                btn.style.backgroundColor = 'var(--color-primary)';
+                
+                setTimeout(() => {
+                    btn.innerText = originalText;
+                    btn.style.color = '';
+                    btn.style.backgroundColor = '';
+                }, 2000);
+            });
+        }
+
+        // Initialize Snippet
+        document.addEventListener('DOMContentLoaded', () => {
+            switchLang('js');
+            
+            // Counter Animation with Intersection Observer
+            const counters = document.querySelectorAll('.counter');
+            const speed = 200; // lower is slower
+
+            const animateCounter = (counter) => {
+                const target = +counter.getAttribute('data-target');
+                let count = 0;
+                const inc = target / speed;
+
+                const updateCount = () => {
+                    count += inc;
+                    if (count < target) {
+                        counter.innerText = Math.ceil(count);
+                        requestAnimationFrame(updateCount);
+                    } else {
+                        counter.innerText = target;
+                    }
+                };
+                updateCount();
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        animateCounter(entry.target);
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.5 });
+
+            counters.forEach(counter => observer.observe(counter));
+        });
+    </script>
+</body>
+</html>

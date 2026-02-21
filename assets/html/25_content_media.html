@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern UI/UX Design Masterclass | LearnHub</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --primary: #4F46E5;
+            --primary-hover: #4338CA;
+            --bg-body: #F9FAFB;
+            --bg-surface: #FFFFFF;
+            --text-main: #111827;
+            --text-muted: #6B7280;
+            --border: #E5E7EB;
+            --success: #10B981;
+            --warning: #F59E0B;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        /* Header */
+        header {
+            background-color: var(--bg-surface);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 5%;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        /* Layout */
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 900px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Main Content */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 2.5rem;
+        }
+
+        .course-header h1 {
+            font-size: 2.5rem;
+            line-height: 1.2;
+            margin-bottom: 1rem;
+        }
+
+        .course-meta {
+            display: flex;
+            gap: 1.5rem;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+            align-items: center;
+        }
+
+        .rating {
+            color: var(--warning);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        /* Video Placeholder */
+        .video-placeholder {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background-color: #1F2937;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .play-button {
+            width: 64px;
+            height: 64px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .play-button:hover {
+            transform: scale(1.1);
+        }
+
+        .play-button svg {
+            width: 24px;
+            height: 24px;
+            fill: var(--primary);
+            margin-left: 4px;
+        }
+
+        /* Sections */
+        h2 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        /* Curriculum Accordion */
+        .curriculum-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .progress-container {
+            width: 150px;
+        }
+
+        .progress-text {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+            text-align: right;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            width: 33%;
+            height: 100%;
+            background-color: var(--success);
+            border-radius: 4px;
+        }
+
+        .accordion-item {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+            overflow: hidden;
+        }
+
+        .accordion-header {
+            padding: 1rem 1.25rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            background-color: #F3F4F6;
+            font-weight: 600;
+            transition: background-color 0.2s;
+        }
+
+        .accordion-header:hover {
+            background-color: #E5E7EB;
+        }
+
+        .accordion-content {
+            display: none;
+            padding: 0;
+            border-top: 1px solid var(--border);
+        }
+
+        .accordion-content.active {
+            display: block;
+        }
+
+        .lesson {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .lesson:last-child {
+            border-bottom: none;
+        }
+
+        .lesson-title {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.95rem;
+        }
+
+        .lesson-duration {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .check-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid var(--border);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .check-icon.completed {
+            background-color: var(--success);
+            border-color: var(--success);
+        }
+
+        .check-icon.completed svg {
+            width: 12px;
+            height: 12px;
+            stroke: white;
+            stroke-width: 3;
+            fill: none;
+        }
+
+        /* Instructor */
+        .instructor-card {
+            display: flex;
+            gap: 1.5rem;
+            background-color: var(--bg-surface);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .instructor-img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background-color: var(--border);
+            object-fit: cover;
+        }
+
+        .instructor-info h3 {
+            margin-bottom: 0.25rem;
+        }
+
+        .instructor-info p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* Reviews */
+        .review-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 600px) {
+            .review-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .review-card {
+            background-color: var(--bg-surface);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .review-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .reviewer-initial {
+            width: 40px;
+            height: 40px;
+            background-color: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+        }
+
+        /* Sidebar CTA */
+        .sidebar {
+            position: sticky;
+            top: 6rem;
+            height: fit-content;
+        }
+
+        .cta-card {
+            background-color: var(--bg-surface);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            padding: 1.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .price {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn-primary {
+            display: block;
+            width: 100%;
+            padding: 1rem;
+            background-color: var(--primary);
+            color: white;
+            text-align: center;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .features-list {
+            list-style: none;
+        }
+
+        .features-list li {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+            font-size: 0.95rem;
+            color: var(--text-muted);
+        }
+
+        .features-list svg {
+            width: 20px;
+            height: 20px;
+            stroke: var(--success);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="#" class="logo">LearnHub</a>
+        <nav>
+            <span style="color: var(--text-muted); font-size: 0.95rem;">My Learning Dashboard</span>
+        </nav>
+    </header>
+
+    <div class="container">
+        <!-- Main Content -->
+        <main class="main-content">
+            
+            <!-- Course Header -->
+            <section class="course-header">
+                <h1>Modern UI/UX Design Masterclass</h1>
+                <div class="course-meta">
+                    <div class="rating">
+                        ★ 4.8 <span style="color: var(--text-muted); font-weight: normal;">(2,451 reviews)</span>
+                    </div>
+                    <div>👨‍🎓 12,300 students</div>
+                    <div>⏱ 14h 30m total length</div>
+                </div>
+
+                <!-- Video Placeholder -->
+                <div class="video-placeholder">
+                    <div class="play-button">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M8 5v14l11-7z"/>
+                        </svg>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Overview -->
+            <section class="course-overview">
+                <h2>Course Overview</h2>
+                <p>Dive deep into the world of User Interface and User Experience design. This comprehensive masterclass covers everything from foundational design principles and color theory to advanced prototyping in Figma. Whether you're a beginner or looking to sharpen your skills, this course provides hands-on projects to build a professional portfolio.</p>
+            </section>
+
+            <!-- Curriculum -->
+            <section class="course-curriculum">
+                <div class="curriculum-header">
+                    <h2>Curriculum</h2>
+                    <div class="progress-container">
+                        <div class="progress-text">2 / 6 Lessons Completed</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Accordion Module 1 -->
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion('module1')">
+                        <span>Module 1: Introduction to UI/UX</span>
+                        <span>▼</span>
+                    </div>
+                    <div class="accordion-content active" id="module1">
+                        <div class="lesson">
+                            <div class="lesson-title">
+                                <div class="check-icon completed">
+                                    <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                </div>
+                                1. What is UI/UX Design?
+                            </div>
+                            <span class="lesson-duration">15:00</span>
+                        </div>
+                        <div class="lesson">
+                            <div class="lesson-title">
+                                <div class="check-icon completed">
+                                    <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                </div>
+                                2. Design Thinking Process
+                            </div>
+                            <span class="lesson-duration">22:30</span>
+                        </div>
+                        <div class="lesson">
+                            <div class="lesson-title">
+                                <div class="check-icon"></div>
+                                3. User Research Basics
+                            </div>
+                            <span class="lesson-duration">18:45</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Accordion Module 2 -->
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion('module2')">
+                        <span>Module 2: Figma Fundamentals</span>
+                        <span>▼</span>
+                    </div>
+                    <div class="accordion-content" id="module2">
+                        <div class="lesson">
+                            <div class="lesson-title">
+                                <div class="check-icon"></div>
+                                1. Interface & Tools
+                            </div>
+                            <span class="lesson-duration">25:00</span>
+                        </div>
+                        <div class="lesson">
+                            <div class="lesson-title">
+                                <div class="check-icon"></div>
+                                2. Auto Layout Mastery
+                            </div>
+                            <span class="lesson-duration">30:15</span>
+                        </div>
+                        <div class="lesson">
+                            <div class="lesson-title">
+                                <div class="check-icon"></div>
+                                3. Component Systems
+                            </div>
+                            <span class="lesson-duration">45:00</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Instructor -->
+            <section class="course-instructor">
+                <h2>Your Instructor</h2>
+                <div class="instructor-card">
+                    <img src="https://ui-avatars.com/api/?name=Jane+Doe&background=4F46E5&color=fff&size=150" alt="Jane Doe" class="instructor-img">
+                    <div class="instructor-info">
+                        <h3>Jane Doe</h3>
+                        <p style="margin-bottom: 0.5rem; color: var(--primary); font-weight: 500;">Senior Product Designer</p>
+                        <p>With over 10 years of experience designing for Fortune 500 companies, Jane brings real-world insights into the classroom. She has helped over 50,000 students transition into successful design careers.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Reviews -->
+            <section class="course-reviews">
+                <h2>Student Reviews</h2>
+                <div class="review-grid">
+                    <div class="review-card">
+                        <div class="review-header">
+                            <div class="reviewer-initial">M</div>
+                            <div>
+                                <h4 style="font-size: 1rem;">Michael T.</h4>
+                                <div class="rating" style="font-size: 0.85rem;">★★★★★</div>
+                            </div>
+                        </div>
+                        <p style="color: var(--text-muted); font-size: 0.95rem;">"Absolutely fantastic course. The sections on Auto Layout in Figma completely changed my workflow. Highly recommended for beginners!"</p>
+                    </div>
+                    <div class="review-card">
+                        <div class="review-header">
+                            <div class="reviewer-initial" style="background-color: var(--success);">S</div>
+                            <div>
+                                <h4 style="font-size: 1rem;">Sarah K.</h4>
+                                <div class="rating" style="font-size: 0.85rem;">★★★★★</div>
+                            </div>
+                        </div>
+                        <p style="color: var(--text-muted); font-size: 0.95rem;">"Clear, concise, and incredibly practical. Jane is a great instructor who breaks down complex concepts into digestible lessons."</p>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Sidebar CTA -->
+        <aside class="sidebar">
+            <div class="cta-card">
+                <div class="price">$89.99</div>
+                <button class="btn-primary" onclick="alert('Proceeding to checkout!')">Enroll Now</button>
+                
+                <ul class="features-list">
+                    <li>
+                        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                        </svg>
+                        Full lifetime access
+                    </li>
+                    <li>
+                        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                        </svg>
+                        14 hours of on-demand video
+                    </li>
+                    <li>
+                        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                        </svg>
+                        Downloadable resources & templates
+                    </li>
+                    <li>
+                        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                        </svg>
+                        Certificate of completion
+                    </li>
+                </ul>
+            </div>
+        </aside>
+    </div>
+
+    <script>
+        function toggleAccordion(id) {
+            const content = document.getElementById(id);
+            if (content.classList.contains('active')) {
+                content.classList.remove('active');
+            } else {
+                content.classList.add('active');
+            }
+        }
+    </script>
+</body>
+</html>

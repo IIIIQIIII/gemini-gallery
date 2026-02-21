@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Health Statistics Dashboard</title>
+    <style>
+        :root {
+            --bg-color: #f7f9fa;
+            --card-bg: #ffffff;
+            --text-main: #2b2e33;
+            --text-muted: #6e7680;
+            --border-color: #e1e4e8;
+            --accent-blue: #4a729e;
+            --accent-red: #b35656;
+            --accent-green: #5c8764;
+            --font-stack: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: var(--font-stack);
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.5;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            margin-bottom: 2rem;
+            border-bottom: 2px solid var(--text-main);
+            padding-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        h1 {
+            font-size: 2.25rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .timestamp {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .grid-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            border-radius: 4px;
+        }
+
+        .card-title {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .card-change {
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .change-up { color: var(--accent-red); }
+        .change-down { color: var(--accent-green); }
+        .change-neutral { color: var(--text-muted); }
+
+        .grid-charts {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 900px) {
+            .grid-charts { grid-template-columns: 1fr; }
+        }
+
+        .chart-container {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            border-radius: 4px;
+        }
+
+        .chart-header {
+            margin-bottom: 1rem;
+            font-size: 1.125rem;
+            font-weight: 600;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5rem;
+        }
+
+        svg {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .line-cases { stroke: var(--accent-blue); stroke-width: 2; fill: none; }
+        .line-deaths { stroke: var(--accent-red); stroke-width: 2; fill: none; }
+        .axis-line { stroke: var(--border-color); stroke-width: 1; }
+        .axis-text { fill: var(--text-muted); font-size: 12px; font-family: var(--font-stack); }
+        .grid-line { stroke: var(--border-color); stroke-width: 0.5; stroke-dasharray: 4 4; }
+        
+        .bar-rect { fill: var(--accent-blue); transition: fill 0.2s; }
+        .bar-rect:hover { fill: #345273; }
+
+        .table-container {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            cursor: pointer;
+            user-select: none;
+            background-color: #fafbfc;
+        }
+
+        th:hover {
+            color: var(--text-main);
+            background-color: #f0f2f5;
+        }
+
+        td {
+            font-size: 0.95rem;
+        }
+
+        .num-cell {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+        th.num-cell {
+            text-align: right;
+        }
+
+        .sort-icon {
+            display: inline-block;
+            width: 10px;
+            margin-left: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Global Health Data</h1>
+            <div class="timestamp" id="last-updated">Last Updated: --</div>
+        </header>
+
+        <section class="grid-summary">
+            <div class="card">
+                <div class="card-title">Total Cases</div>
+                <div class="card-value" id="tot-cases">--</div>
+                <div class="card-change change-up" id="change-cases">--</div>
+            </div>
+            <div class="card">
+                <div class="card-title">Total Recovered</div>
+                <div class="card-value" id="tot-recovered">--</div>
+                <div class="card-change change-down" id="change-recovered">--</div>
+            </div>
+            <div class="card">
+                <div class="card-title">Active Cases</div>
+                <div class="card-value" id="tot-active">--</div>
+                <div class="card-change change-up" id="change-active">--</div>
+            </div>
+            <div class="card">
+                <div class="card-title">Fatalities</div>
+                <div class="card-value" id="tot-deaths">--</div>
+                <div class="card-change change-up" id="change-deaths">--</div>
+            </div>
+        </section>
+
+        <section class="grid-charts">
+            <div class="chart-container">
+                <div class="chart-header">30-Day Trend (Cases vs Fatalities)</div>
+                <svg id="trendChart" viewBox="0 0 800 300"></svg>
+            </div>
+            <div class="chart-container">
+                <div class="chart-header">Top Regions (Active)</div>
+                <svg id="barChart" viewBox="0 0 400 300"></svg>
+            </div>
+        </section>
+
+        <section class="table-container">
+            <table id="dataTable">
+                <thead>
+                    <tr>
+                        <th data-sort="region">Region <span class="sort-icon"></span></th>
+                        <th data-sort="cases" class="num-cell">Total Cases <span class="sort-icon"></span></th>
+                        <th data-sort="newCases" class="num-cell">New Cases <span class="sort-icon"></span></th>
+                        <th data-sort="deaths" class="num-cell">Fatalities <span class="sort-icon"></span></th>
+                        <th data-sort="rate" class="num-cell">Fatality Rate <span class="sort-icon"></span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Populated by JS -->
+                </tbody>
+            </table>
+        </section>
+    </div>
+
+    <script>
+        // Formatting utilities
+        const formatNum = num => new Intl.NumberFormat('en-US').format(num);
+        const formatPct = num => (num * 100).toFixed(1) + '%';
+        
+        // Update Timestamp
+        document.getElementById('last-updated').textContent = `Last Updated: ${new Date().toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}`;
+
+        // Mock Summary Data
+        const summaryData = {
+            cases: { total: 4235192, change: 12543 },
+            recovered: { total: 3810231, change: 15210 },
+            active: { total: 350123, change: -2667 },
+            deaths: { total: 74838, change: 211 }
+        };
+
+        document.getElementById('tot-cases').textContent = formatNum(summaryData.cases.total);
+        document.getElementById('change-cases').textContent = `+${formatNum(summaryData.cases.change)} today`;
+
+        document.getElementById('tot-recovered').textContent = formatNum(summaryData.recovered.total);
+        document.getElementById('change-recovered').textContent = `+${formatNum(summaryData.recovered.change)} today`;
+
+        document.getElementById('tot-active').textContent = formatNum(summaryData.active.total);
+        document.getElementById('change-active').textContent = `${summaryData.active.change > 0 ? '+' : ''}${formatNum(summaryData.active.change)} today`;
+        document.getElementById('change-active').className = `card-change ${summaryData.active.change > 0 ? 'change-up' : 'change-down'}`;
+
+        document.getElementById('tot-deaths').textContent = formatNum(summaryData.deaths.total);
+        document.getElementById('change-deaths').textContent = `+${formatNum(summaryData.deaths.change)} today`;
+
+        // Mock Trend Data
+        const trendData = Array.from({length: 30}, (_, i) => ({
+            day: i + 1,
+            cases: 10000 + Math.sin(i / 3) * 3000 + (i * 200) + Math.random() * 1000,
+            deaths: 200 + Math.sin(i / 3) * 50 + (i * 5) + Math.random() * 20
+        }));
+
+        // Draw Line Chart
+        function drawLineChart() {
+            const svg = document.getElementById('trendChart');
+            const w = 800, h = 300, pad = 40;
+            
+            const maxCases = Math.max(...trendData.map(d => d.cases)) * 1.1;
+            const maxDeaths = Math.max(...trendData.map(d => d.deaths)) * 1.1; // Dual axis logic simplified by scaling visually
+
+            let html = '';
+            
+            // Grid lines
+            for(let i=0; i<=4; i++) {
+                const y = pad + (h - 2*pad) * (i/4);
+                html += `<line x1="${pad}" y1="${y}" x2="${w-pad}" y2="${y}" class="grid-line" />`;
+                html += `<text x="${pad-10}" y="${y+4}" class="axis-text" text-anchor="end">${formatNum(Math.round(maxCases * (1 - i/4)))}</text>`;
+            }
+
+            // X Axis
+            html += `<line x1="${pad}" y1="${h-pad}" x2="${w-pad}" y2="${h-pad}" class="axis-line" />`;
+
+            // Data Paths
+            const getX = (i) => pad + (i / (trendData.length - 1)) * (w - 2 * pad);
+            const getYCases = (val) => (h - pad) - (val / maxCases) * (h - 2 * pad);
+            const getYDeaths = (val) => (h - pad) - (val / maxDeaths) * (h - 2 * pad);
+
+            const pathCases = trendData.map((d, i) => `${i===0?'M':'L'} ${getX(i)} ${getYCases(d.cases)}`).join(' ');
+            const pathDeaths = trendData.map((d, i) => `${i===0?'M':'L'} ${getX(i)} ${getYDeaths(d.deaths)}`).join(' ');
+
+            html += `<path d="${pathCases}" class="line-cases" />`;
+            html += `<path d="${pathDeaths}" class="line-deaths" />`;
+
+            svg.innerHTML = html;
+        }
+
+        // Mock Region Data
+        const regionData = [
+            { region: 'North America', cases: 1450200, newCases: 4200, deaths: 24500, active: 120000 },
+            { region: 'Europe', cases: 1280500, newCases: 3800, deaths: 22100, active: 95000 },
+            { region: 'Asia Pacific', cases: 850300, newCases: 2100, deaths: 15200, active: 62000 },
+            { region: 'South America', cases: 420100, newCases: 1500, deaths: 8400, active: 45000 },
+            { region: 'Middle East', cases: 150200, newCases: 600, deaths: 3100, active: 18000 },
+            { region: 'Africa', cases: 83892, newCases: 343, deaths: 1538, active: 10123 }
+        ];
+
+        // Draw Bar Chart
+        function drawBarChart() {
+            const svg = document.getElementById('barChart');
+            const w = 400, h = 300, padLeft = 100, padRight = 20, padTop = 20, padBottom = 20;
+            
+            const topRegions = [...regionData].sort((a,b) => b.active - a.active).slice(0, 5);
+            const maxVal = topRegions[0].active * 1.1;
+            
+            let html = '';
+            const barHeight = (h - padTop - padBottom) / topRegions.length - 10;
+
+            topRegions.forEach((d, i) => {
+                const y = padTop + i * (barHeight + 10);
+                const barWidth = (d.active / maxVal) * (w - padLeft - padRight);
+                
+                html += `<text x="${padLeft - 10}" y="${y + barHeight/2 + 5}" class="axis-text" text-anchor="end">${d.region}</text>`;
+                html += `<rect x="${padLeft}" y="${y}" width="${barWidth}" height="${barHeight}" class="bar-rect" rx="2" />`;
+                html += `<text x="${padLeft + barWidth + 5}" y="${y + barHeight/2 + 5}" class="axis-text">${formatNum(d.active)}</text>`;
+            });
+
+            svg.innerHTML = html;
+        }
+
+        // Table logic
+        let currentSort = { col: 'cases', asc: false };
+
+        function renderTable() {
+            const tbody = document.querySelector('#dataTable tbody');
+            const data = [...regionData].sort((a, b) => {
+                let valA = a[currentSort.col];
+                let valB = b[currentSort.col];
+                
+                if (currentSort.col === 'rate') {
+                    valA = a.deaths / a.cases;
+                    valB = b.deaths / b.cases;
+                }
+
+                if (valA < valB) return currentSort.asc ? -1 : 1;
+                if (valA > valB) return currentSort.asc ? 1 : -1;
+                return 0;
+            });
+
+            tbody.innerHTML = data.map(d => `
+                <tr>
+                    <td>${d.region}</td>
+                    <td class="num-cell">${formatNum(d.cases)}</td>
+                    <td class="num-cell change-up">+${formatNum(d.newCases)}</td>
+                    <td class="num-cell">${formatNum(d.deaths)}</td>
+                    <td class="num-cell">${formatPct(d.deaths / d.cases)}</td>
+                </tr>
+            `).join('');
+
+            // Update headers
+            document.querySelectorAll('th').forEach(th => {
+                const icon = th.querySelector('.sort-icon');
+                if (th.dataset.sort === currentSort.col) {
+                    icon.textContent = currentSort.asc ? '▲' : '▼';
+                } else {
+                    icon.textContent = '';
+                }
+            });
+        }
+
+        document.querySelectorAll('th').forEach(th => {
+            th.addEventListener('click', () => {
+                const col = th.dataset.sort;
+                if (currentSort.col === col) {
+                    currentSort.asc = !currentSort.asc;
+                } else {
+                    currentSort.col = col;
+                    currentSort.asc = false;
+                }
+                renderTable();
+            });
+        });
+
+        // Initialize
+        drawLineChart();
+        drawBarChart();
+        renderTable();
+    </script>
+</body>
+</html>

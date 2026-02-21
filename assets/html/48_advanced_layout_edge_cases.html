@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documentation</title>
+    <style>
+        :root {
+            --bg-body: #ffffff;
+            --bg-sidebar: #f8fafc;
+            --bg-code: #0f172a;
+            --text-main: #334155;
+            --text-heading: #0f172a;
+            --text-muted: #64748b;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --border: #e2e8f0;
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --font-mono: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            color: var(--text-main);
+            background-color: var(--bg-body);
+            line-height: 1.6;
+            font-size: 16px;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        a:hover {
+            color: var(--accent);
+        }
+
+        /* Layout */
+        .layout {
+            display: grid;
+            width: 100%;
+            grid-template-columns: 280px minmax(0, 1fr) 240px;
+        }
+
+        /* Mobile Header */
+        .mobile-header {
+            display: none;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: var(--bg-body);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .menu-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-main);
+            padding: 0.5rem;
+        }
+
+        /* Left Sidebar */
+        .sidebar-left {
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border);
+            padding: 2rem 1.5rem;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            overflow-y: auto;
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 0.375rem;
+            margin-bottom: 2rem;
+            font-family: var(--font-sans);
+            font-size: 0.875rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-bar:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .nav-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .nav-group-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-heading);
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .nav-group-title::after {
+            content: '▼';
+            font-size: 0.6rem;
+            transition: transform 0.2s;
+        }
+
+        .nav-group.collapsed .nav-group-title::after {
+            transform: rotate(-90deg);
+        }
+
+        .nav-list {
+            list-style: none;
+            border-left: 1px solid var(--border);
+            margin-left: 0.5rem;
+            padding-left: 1rem;
+            transition: max-height 0.3s ease-out, opacity 0.3s ease-out;
+            overflow: hidden;
+        }
+
+        .nav-group.collapsed .nav-list {
+            max-height: 0;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .nav-item {
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .nav-item.active {
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 3rem 4rem;
+            max-width: 900px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .breadcrumbs {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .breadcrumbs span {
+            color: var(--border);
+        }
+
+        h1 {
+            font-size: 2.25rem;
+            font-weight: 700;
+            color: var(--text-heading);
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-heading);
+            margin-top: 3rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        p {
+            margin-bottom: 1.5rem;
+        }
+
+        /* Code Blocks */
+        .code-container {
+            position: relative;
+            margin: 2rem 0;
+            border-radius: 0.5rem;
+            background-color: var(--bg-code);
+            overflow: hidden;
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 1rem;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .code-lang {
+            color: #94a3b8;
+            font-size: 0.75rem;
+            font-family: var(--font-mono);
+            text-transform: uppercase;
+        }
+
+        .copy-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #e2e8f0;
+            border-radius: 0.25rem;
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        pre {
+            margin: 0;
+            padding: 1rem;
+            overflow-x: auto;
+        }
+
+        code {
+            font-family: var(--font-mono);
+            font-size: 0.875rem;
+            color: #e2e8f0;
+        }
+
+        /* Inline Code */
+        p code {
+            background-color: var(--bg-sidebar);
+            color: var(--text-heading);
+            padding: 0.2rem 0.4rem;
+            border-radius: 0.25rem;
+            font-size: 0.875em;
+            border: 1px solid var(--border);
+        }
+
+        /* Right Sidebar (TOC) */
+        .sidebar-right {
+            padding: 3rem 1.5rem;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+        }
+
+        .toc-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-heading);
+            margin-bottom: 1rem;
+        }
+
+        .toc-list {
+            list-style: none;
+        }
+
+        .toc-item {
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .layout {
+                grid-template-columns: 280px minmax(0, 1fr);
+            }
+            .sidebar-right {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+            .mobile-header {
+                display: flex;
+            }
+            .sidebar-left {
+                position: fixed;
+                left: -100%;
+                z-index: 100;
+                width: 280px;
+                transition: left 0.3s ease;
+                box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+            }
+            .sidebar-left.open {
+                left: 0;
+            }
+            .main-content {
+                padding: 2rem 1.5rem;
+            }
+            .overlay {
+                display: none;
+                position: fixed;
+                inset: 0;
+                background: rgba(0,0,0,0.5);
+                z-index: 90;
+            }
+            .overlay.open {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="mobile-header">
+        <div style="font-weight: 600; color: var(--text-heading);">Acme Docs</div>
+        <button class="menu-btn" id="menuBtn">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
+    </div>
+
+    <div class="overlay" id="overlay"></div>
+
+    <div class="layout">
+        <!-- Left Sidebar -->
+        <aside class="sidebar-left" id="sidebarLeft">
+            <div style="font-weight: 700; font-size: 1.25rem; margin-bottom: 2rem; color: var(--text-heading);" class="hide-mobile">Acme Docs</div>
+            <input type="text" class="search-bar" placeholder="Search documentation...">
+            
+            <nav>
+                <div class="nav-group">
+                    <div class="nav-group-title">Getting Started</div>
+                    <ul class="nav-list" style="max-height: 200px; opacity: 1;">
+                        <li class="nav-item"><a href="#">Introduction</a></li>
+                        <li class="nav-item active"><a href="#">Quickstart</a></li>
+                        <li class="nav-item"><a href="#">Installation</a></li>
+                    </ul>
+                </div>
+                
+                <div class="nav-group">
+                    <div class="nav-group-title">Core Concepts</div>
+                    <ul class="nav-list" style="max-height: 500px; opacity: 1;">
+                        <li class="nav-item"><a href="#">Authentication</a></li>
+                        <li class="nav-item"><a href="#">Routing</a></li>
+                        <li class="nav-item"><a href="#">Database</a></li>
+                        <li class="nav-item"><a href="#">Deployments</a></li>
+                    </ul>
+                </div>
+
+                <div class="nav-group collapsed">
+                    <div class="nav-group-title">API Reference</div>
+                    <ul class="nav-list">
+                        <li class="nav-item"><a href="#">Endpoints</a></li>
+                        <li class="nav-item"><a href="#">Webhooks</a></li>
+                        <li class="nav-item"><a href="#">Errors</a></li>
+                    </ul>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="breadcrumbs">
+                <a href="#">Docs</a> <span>/</span>
+                <a href="#">Getting Started</a> <span>/</span>
+                <span style="color: var(--text-heading);">Quickstart</span>
+            </div>
+
+            <h1>Quickstart Guide</h1>
+            <p>Welcome to the Acme API quickstart. In this guide, you will learn how to initialize your project, authenticate your API requests, and make your first successful API call within minutes.</p>
+            
+            <h2 id="installation">1. Install the SDK</h2>
+            <p>The easiest way to integrate with Acme is by using our official Node.js SDK. Run the following command in your terminal to install the package via NPM:</p>
+            
+            <div class="code-container">
+                <div class="code-header">
+                    <span class="code-lang">bash</span>
+                    <button class="copy-btn">Copy</button>
+                </div>
+                <pre><code>npm install @acme/sdk</code></pre>
+            </div>
+
+            <p>If you prefer using <code>yarn</code>, you can run <code>yarn add @acme/sdk</code> instead.</p>
+
+            <h2 id="authentication">2. Authenticate</h2>
+            <p>Before you can make requests to the Acme API, you need to authenticate using an API key. You can find your API key in the <a href="#" style="color: var(--accent); text-decoration: underline;">Developer Dashboard</a>.</p>
+            <p>Initialize the client with your secret key:</p>
+
+            <div class="code-container">
+                <div class="code-header">
+                    <span class="code-lang">javascript</span>
+                    <button class="copy-btn">Copy</button>
+                </div>
+                <pre><code>import { AcmeClient } from '@acme/sdk';
+
+const acme = new AcmeClient({
+  apiKey: 'sk_test_1234567890abcdef',
+});</code></pre>
+            </div>
+
+            <h2 id="first-request">3. Make a Request</h2>
+            <p>Now that your client is authenticated, you can create your first customer record. The method returns a Promise that resolves with the created object.</p>
+
+            <div class="code-container">
+                <div class="code-header">
+                    <span class="code-lang">javascript</span>
+                    <button class="copy-btn">Copy</button>
+                </div>
+                <pre><code>async function createCustomer() {
+  try {
+    const customer = await acme.customers.create({
+      email: 'jane.doe@example.com',
+      name: 'Jane Doe',
+    });
+    
+    console.log('Customer created:', customer.id);
+  } catch (error) {
+    console.error('Error:', error.message);
+  }
+}
+
+createCustomer();</code></pre>
+            </div>
+            
+            <p>Congratulations! You have successfully integrated the Acme API. Head over to the Core Concepts section to learn more about advanced configurations.</p>
+        </main>
+
+        <!-- Right Sidebar (TOC) -->
+        <aside class="sidebar-right">
+            <div class="toc-title">On this page</div>
+            <ul class="toc-list">
+                <li class="toc-item"><a href="#installation">1. Install the SDK</a></li>
+                <li class="toc-item"><a href="#authentication">2. Authenticate</a></li>
+                <li class="toc-item"><a href="#first-request">3. Make a Request</a></li>
+            </ul>
+        </aside>
+    </div>
+
+    <script>
+        // Collapsible nested navigation
+        const navGroups = document.querySelectorAll('.nav-group-title');
+        navGroups.forEach(group => {
+            group.addEventListener('click', () => {
+                const parent = group.parentElement;
+                const list = parent.querySelector('.nav-list');
+                const isCollapsed = parent.classList.contains('collapsed');
+                
+                if (isCollapsed) {
+                    parent.classList.remove('collapsed');
+                    list.style.maxHeight = list.scrollHeight + "px";
+                    list.style.opacity = "1";
+                } else {
+                    parent.classList.add('collapsed');
+                    list.style.maxHeight = "0px";
+                    list.style.opacity = "0";
+                }
+            });
+        });
+
+        // Initialize nav heights
+        document.querySelectorAll('.nav-group:not(.collapsed) .nav-list').forEach(list => {
+            list.style.maxHeight = list.scrollHeight + "px";
+        });
+
+        // Copy to clipboard
+        const copyBtns = document.querySelectorAll('.copy-btn');
+        copyBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const pre = btn.parentElement.nextElementSibling;
+                const text = pre.innerText;
+                
+                navigator.clipboard.writeText(text).then(() => {
+                    const originalText = btn.innerText;
+                    btn.innerText = 'Copied!';
+                    setTimeout(() => {
+                        btn.innerText = originalText;
+                    }, 2000);
+                });
+            });
+        });
+
+        // Mobile Menu Toggle
+        const menuBtn = document.getElementById('menuBtn');
+        const sidebarLeft = document.getElementById('sidebarLeft');
+        const overlay = document.getElementById('overlay');
+
+        function toggleMenu() {
+            sidebarLeft.classList.toggle('open');
+            overlay.classList.toggle('open');
+        }
+
+        menuBtn.addEventListener('click', toggleMenu);
+        overlay.addEventListener('click', toggleMenu);
+    </script>
+</body>
+</html>

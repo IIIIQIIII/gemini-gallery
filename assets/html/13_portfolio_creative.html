@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dev Portfolio_</title>
+    <style>
+        :root {
+            --term-green: #33ff00;
+            --term-bg: #050505;
+            --glow: 0 0 5px rgba(51, 255, 0, 0.5), 0 0 10px rgba(51, 255, 0, 0.3);
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            background-color: var(--term-bg);
+            color: var(--term-green);
+            font-family: 'Courier New', Courier, monospace;
+            height: 100%;
+            overflow-x: hidden;
+            text-shadow: var(--glow);
+        }
+
+        /* CRT Screen Effects */
+        .crt::before {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), 
+                        linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 999;
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+        }
+
+        .crt::after {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: radial-gradient(circle, rgba(0,0,0,0) 60%, rgba(0,0,0,0.4) 100%);
+            z-index: 1000;
+            pointer-events: none;
+        }
+
+        @keyframes flicker {
+            0% { opacity: 0.95; }
+            5% { opacity: 0.85; }
+            10% { opacity: 0.95; }
+            15% { opacity: 1; }
+            100% { opacity: 1; }
+        }
+
+        body {
+            animation: flicker 0.15s infinite;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Typography & Utilities */
+        h1, h2, h3, p { margin: 0 0 15px 0; }
+        a { color: var(--term-green); text-decoration: none; border-bottom: 1px dashed var(--term-green); }
+        a:hover { background-color: var(--term-green); color: var(--term-bg); }
+        
+        .prompt::before { content: "guest@sys:~$ "; font-weight: bold; }
+        .root-prompt::before { content: "root@sys:# "; font-weight: bold; }
+        
+        .cursor {
+            display: inline-block;
+            width: 10px;
+            height: 1.2em;
+            background-color: var(--term-green);
+            vertical-align: middle;
+            animation: blink 1s step-end infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* Layout Sections */
+        section { margin-bottom: 50px; }
+
+        /* Projects - Terminal Window Style */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 600px) {
+            .projects-grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        .window {
+            border: 2px solid var(--term-green);
+            background-color: rgba(0, 0, 0, 0.8);
+            box-shadow: var(--glow);
+        }
+
+        .window-header {
+            background-color: var(--term-green);
+            color: var(--term-bg);
+            padding: 5px 10px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            text-shadow: none;
+        }
+
+        .window-content { padding: 15px; }
+        .window-content ul { padding-left: 20px; margin: 10px 0 0 0; list-style-type: square; }
+
+        /* Skills Output */
+        .command-output {
+            margin-left: 20px;
+            border-left: 2px dashed var(--term-green);
+            padding-left: 15px;
+            line-height: 1.6;
+        }
+
+        /* Resume Button */
+        .btn {
+            display: inline-block;
+            border: 2px solid var(--term-green);
+            background: transparent;
+            color: var(--term-green);
+            padding: 10px 20px;
+            font-family: inherit;
+            font-size: 1rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-weight: bold;
+            transition: all 0.2s;
+            box-shadow: var(--glow);
+        }
+        
+        .btn:hover {
+            background: var(--term-green);
+            color: var(--term-bg);
+        }
+
+    </style>
+</head>
+<body class="crt">
+    <div class="container">
+        <!-- Intro Section -->
+        <section id="intro">
+            <div id="typing-container">
+                <span id="typed-text"></span><span class="cursor"></span>
+            </div>
+        </section>
+
+        <!-- Skills Section -->
+        <section id="skills">
+            <p class="prompt">cat ./skills.txt</p>
+            <div class="command-output">
+                [FRONTEND] -> HTML5, CSS3, JavaScript (ES6+), React.js, Vue.js<br>
+                [BACKEND]  -> Node.js, Python, Express, Django<br>
+                [DATABASE] -> PostgreSQL, MongoDB, Redis<br>
+                [TOOLS]    -> Git, Docker, Linux, AWS<br>
+                [STATUS]   -> Ready for deployment.
+            </div>
+        </section>
+
+        <!-- Projects Section -->
+        <section id="projects">
+            <p class="prompt">ls -la ./projects</p>
+            <div class="projects-grid">
+                
+                <div class="window">
+                    <div class="window-header">
+                        <span>bash - project_01.sh</span>
+                        <span>[x]</span>
+                    </div>
+                    <div class="window-content">
+                        <h3>CryptoTracker</h3>
+                        <p>Real-time cryptocurrency tracking dashboard using WebSockets and React.</p>
+                        <ul>
+                            <li>React / Redux</li>
+                            <li>Node.js / Express</li>
+                            <li>Binance API</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="window">
+                    <div class="window-header">
+                        <span>bash - project_02.sh</span>
+                        <span>[x]</span>
+                    </div>
+                    <div class="window-content">
+                        <h3>SecureVault</h3>
+                        <p>End-to-end encrypted file storage CLI tool built for Unix systems.</p>
+                        <ul>
+                            <li>Python 3</li>
+                            <li>Cryptography</li>
+                            <li>AWS S3</li>
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Footer / Action Section -->
+        <section id="action">
+            <p class="root-prompt">./download_resume.sh</p>
+            <br>
+            <button class="btn" onclick="alert('Initiating download protocol... \n(Resume.pdf downloaded!)')">
+                [ INIT_DOWNLOAD ]
+            </button>
+        </section>
+        
+        <br><br>
+        <p style="text-align: center; font-size: 0.8em; opacity: 0.7;">SYS.HALTED - EOF</p>
+    </div>
+
+    <script>
+        const lines = [
+            "Initializing boot sequence...",
+            "Loading kernel modules... OK",
+            "Mounting file systems... OK",
+            "Starting network interface... OK",
+            " ",
+            "Connection established.",
+            " ",
+            "Hello. I am a Full-Stack Developer.",
+            "Welcome to my digital terminal.",
+            "Type 'help' or scroll to view system files."
+        ];
+
+        const typeSpeed = 40;
+        const lineDelay = 300;
+        let lineIndex = 0;
+        let charIndex = 0;
+        const textElement = document.getElementById('typed-text');
+
+        function typeWriter() {
+            if (lineIndex < lines.length) {
+                if (charIndex < lines[lineIndex].length) {
+                    textElement.innerHTML += lines[lineIndex].charAt(charIndex);
+                    charIndex++;
+                    setTimeout(typeWriter, typeSpeed);
+                } else {
+                    textElement.innerHTML += '<br>';
+                    if(lines[lineIndex].trim() !== "") {
+                         textElement.innerHTML += '<span style="opacity: 0.5;">> </span>';
+                    }
+                    lineIndex++;
+                    charIndex = 0;
+                    setTimeout(typeWriter, lineDelay);
+                }
+            } else {
+                // Done typing
+                document.querySelector('.cursor').style.animation = "blink 1s step-end infinite";
+            }
+        }
+
+        // Start typing on load
+        window.onload = () => {
+            textElement.innerHTML = '<span style="opacity: 0.5;">> </span>';
+            setTimeout(typeWriter, 500);
+        };
+    </script>
+</body>
+</html>

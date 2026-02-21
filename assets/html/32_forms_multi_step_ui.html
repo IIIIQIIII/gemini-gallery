@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Survey Form</title>
+<style>
+  :root {
+    --primary-color: #0056b3;
+    --primary-hover: #004494;
+    --bg-color: #f4f7f6;
+    --card-bg: #ffffff;
+    --text-color: #333333;
+    --text-muted: #666666;
+    --border-color: #cccccc;
+    --success-color: #28a745;
+    --radius: 8px;
+    --transition: all 0.3s ease;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    line-height: 1.6;
+    padding: 2rem 1rem;
+  }
+
+  .container {
+    max-width: 600px;
+    margin: 0 auto;
+    background: var(--card-bg);
+    padding: 2rem;
+    border-radius: var(--radius);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+  }
+
+  h1 {
+    text-align: center;
+    margin-bottom: 1.5rem;
+    color: var(--primary-color);
+  }
+
+  /* Progress Bar */
+  .progress-container {
+    width: 100%;
+    background-color: #e9ecef;
+    border-radius: 4px;
+    margin-bottom: 2rem;
+    height: 10px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background-color: var(--primary-color);
+    width: 0%;
+    transition: var(--transition);
+  }
+
+  .progress-text {
+    text-align: right;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: -1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  /* Form Elements */
+  .question-group {
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid #f0f0f0;
+    transition: var(--transition);
+  }
+
+  .question-group:last-of-type {
+    border-bottom: none;
+  }
+
+  .question-group.hidden {
+    display: none;
+  }
+
+  label.question-label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+
+  .question-number {
+    background: var(--primary-color);
+    color: white;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    margin-right: 0.5rem;
+  }
+
+  input[type="text"],
+  textarea {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 1rem;
+    transition: border-color 0.2s;
+  }
+
+  input[type="text"]:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(0, 86, 179, 0.1);
+  }
+
+  .options-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .option-label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    font-weight: 400;
+  }
+
+  .option-label input {
+    margin-right: 0.5rem;
+    width: 16px;
+    height: 16px;
+  }
+
+  /* Rating Scale */
+  .rating-group {
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+  }
+
+  .rating-option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+  }
+
+  .rating-option input {
+    margin-bottom: 0.25rem;
+  }
+
+  .rating-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+  }
+
+  /* Buttons */
+  button {
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    font-size: 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+    width: 100%;
+    transition: var(--transition);
+  }
+
+  button:hover {
+    background-color: var(--primary-hover);
+  }
+
+  button.secondary {
+    background-color: #6c757d;
+    margin-bottom: 1rem;
+  }
+
+  button.secondary:hover {
+    background-color: #5a6268;
+  }
+
+  button.success {
+    background-color: var(--success-color);
+  }
+
+  button.success:hover {
+    background-color: #218838;
+  }
+
+  /* Summary Section */
+  #summary-section {
+    display: none;
+  }
+
+  .summary-item {
+    margin-bottom: 1rem;
+    background: #f8f9fa;
+    padding: 1rem;
+    border-radius: 4px;
+    border-left: 4px solid var(--primary-color);
+  }
+
+  .summary-q {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .summary-a {
+    font-size: 1.1rem;
+    margin-top: 0.25rem;
+  }
+
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>User Feedback Survey</h1>
+  
+  <div class="progress-container" id="progress-container">
+    <div class="progress-bar" id="progress-bar"></div>
+  </div>
+  <div class="progress-text" id="progress-text">0% Completed</div>
+
+  <form id="survey-form">
+    
+    <!-- Q1: Radio -->
+    <div class="question-group" data-required="true">
+      <label class="question-label"><span class="question-number">1</span>Are you currently employed?</label>
+      <div class="options-group">
+        <label class="option-label"><input type="radio" name="employed" value="Yes" required> Yes</label>
+        <label class="option-label"><input type="radio" name="employed" value="No"> No</label>
+      </div>
+    </div>
+
+    <!-- Q2: Conditional Text (Shows if Q1 == Yes) -->
+    <div class="question-group hidden" id="job-title-group" data-required="conditional">
+      <label class="question-label" for="jobTitle"><span class="question-number">2</span>What is your job title?</label>
+      <input type="text" id="jobTitle" name="jobTitle" placeholder="e.g., Software Engineer">
+    </div>
+
+    <!-- Q3: Checkbox -->
+    <div class="question-group" data-required="true">
+      <label class="question-label"><span class="question-number">3</span>Which of the following technologies do you use regularly? (Select all that apply)</label>
+      <div class="options-group">
+        <label class="option-label"><input type="checkbox" name="tech" value="HTML/CSS"> HTML/CSS</label>
+        <label class="option-label"><input type="checkbox" name="tech" value="JavaScript"> JavaScript</label>
+        <label class="option-label"><input type="checkbox" name="tech" value="Python"> Python</label>
+        <label class="option-label"><input type="checkbox" name="tech" value="SQL"> SQL</label>
+      </div>
+    </div>
+
+    <!-- Q4: Rating Scale -->
+    <div class="question-group" data-required="true">
+      <label class="question-label"><span class="question-number">4</span>How would you rate your work-life balance?</label>
+      <div class="rating-group">
+        <label class="rating-option"><input type="radio" name="balance" value="1" required> 1</label>
+        <label class="rating-option"><input type="radio" name="balance" value="2"> 2</label>
+        <label class="rating-option"><input type="radio" name="balance" value="3"> 3</label>
+        <label class="rating-option"><input type="radio" name="balance" value="4"> 4</label>
+        <label class="rating-option"><input type="radio" name="balance" value="5"> 5</label>
+      </div>
+      <div class="rating-labels">
+        <span>Poor</span>
+        <span>Excellent</span>
+      </div>
+    </div>
+
+    <!-- Q5: Textarea -->
+    <div class="question-group" data-required="false">
+      <label class="question-label" for="comments"><span class="question-number">5</span>Any additional comments? (Optional)</label>
+      <textarea id="comments" name="comments" rows="4" placeholder="Share your thoughts..."></textarea>
+    </div>
+
+    <button type="button" id="review-btn">Review Answers</button>
+  </form>
+
+  <!-- Summary Section -->
+  <div id="summary-section">
+    <h2>Review Your Answers</h2>
+    <div id="summary-content"></div>
+    <button type="button" class="secondary" id="edit-btn">Edit Answers</button>
+    <button type="button" class="success" id="submit-btn">Submit Survey</button>
+  </div>
+
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const form = document.getElementById('survey-form');
+    const summarySection = document.getElementById('summary-section');
+    const summaryContent = document.getElementById('summary-content');
+    const reviewBtn = document.getElementById('review-btn');
+    const editBtn = document.getElementById('edit-btn');
+    const submitBtn = document.getElementById('submit-btn');
+    
+    const progressBar = document.getElementById('progress-bar');
+    const progressText = document.getElementById('progress-text');
+    const progressContainer = document.getElementById('progress-container');
+
+    const employedRadios = document.getElementsByName('employed');
+    const jobTitleGroup = document.getElementById('job-title-group');
+    const jobTitleInput = document.getElementById('jobTitle');
+
+    // Conditional Logic: Show/Hide Job Title based on Employment Status
+    employedRadios.forEach(radio => {
+      radio.addEventListener('change', (e) => {
+        if (e.target.value === 'Yes') {
+          jobTitleGroup.classList.remove('hidden');
+          jobTitleInput.required = true;
+          jobTitleGroup.setAttribute('data-required', 'true');
+        } else {
+          jobTitleGroup.classList.add('hidden');
+          jobTitleInput.required = false;
+          jobTitleInput.value = ''; // clear value
+          jobTitleGroup.setAttribute('data-required', 'conditional');
+        }
+        calculateProgress();
+      });
+    });
+
+    // Listen to all inputs to update progress
+    form.addEventListener('input', calculateProgress);
+
+    function calculateProgress() {
+      const allGroups = Array.from(document.querySelectorAll('.question-group:not(.hidden)'));
+      let answeredCount = 0;
+
+      allGroups.forEach(group => {
+        const inputs = group.querySelectorAll('input, textarea');
+        let isAnswered = false;
+
+        inputs.forEach(input => {
+          if (input.type === 'radio' || input.type === 'checkbox') {
+            if (input.checked) isAnswered = true;
+          } else {
+            if (input.value.trim() !== '') isAnswered = true;
+          }
+        });
+
+        if (isAnswered) answeredCount++;
+      });
+
+      const percentage = Math.round((answeredCount / allGroups.length) * 100) || 0;
+      progressBar.style.width = `${percentage}%`;
+      progressText.textContent = `${percentage}% Completed`;
+    }
+
+    // Review Button Logic
+    reviewBtn.addEventListener('click', () => {
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+
+      // Generate Summary
+      summaryContent.innerHTML = '';
+      const formData = new FormData(form);
+      const data = {};
+
+      for (let [key, value] of formData.entries()) {
+        if (data[key]) {
+          data[key] = Array.isArray(data[key]) ? [...data[key], value] : [data[key], value];
+        } else {
+          data[key] = value;
+        }
+      }
+
+      // Map keys to friendly questions
+      const questionMap = {
+        employed: "Are you currently employed?",
+        jobTitle: "What is your job title?",
+        tech: "Technologies used",
+        balance: "Work-life balance rating",
+        comments: "Additional comments"
+      };
+
+      for (let key in questionMap) {
+        if (data[key]) {
+          const val = Array.isArray(data[key]) ? data[key].join(', ') : data[key];
+          if (val.trim() !== '') {
+            const div = document.createElement('div');
+            div.className = 'summary-item';
+            div.innerHTML = `
+              <div class="summary-q">${questionMap[key]}</div>
+              <div class="summary-a">${val}</div>
+            `;
+            summaryContent.appendChild(div);
+          }
+        }
+      }
+
+      // Toggle views
+      form.style.display = 'none';
+      progressContainer.style.display = 'none';
+      progressText.style.display = 'none';
+      summarySection.style.display = 'block';
+    });
+
+    // Edit Button Logic
+    editBtn.addEventListener('click', () => {
+      summarySection.style.display = 'none';
+      form.style.display = 'block';
+      progressContainer.style.display = 'block';
+      progressText.style.display = 'block';
+    });
+
+    // Submit Button Logic
+    submitBtn.addEventListener('click', () => {
+      // Simulate API call
+      submitBtn.textContent = 'Submitting...';
+      submitBtn.disabled = true;
+      
+      setTimeout(() => {
+        summarySection.innerHTML = `
+          <div style="text-align: center; padding: 2rem 0;">
+            <h2 style="color: var(--success-color); margin-bottom: 1rem;">Thank You!</h2>
+            <p>Your survey has been submitted successfully.</p>
+          </div>
+        `;
+      }, 1000);
+    });
+
+    // Initialize progress
+    calculateProgress();
+  });
+</script>
+
+</body>
+</html>

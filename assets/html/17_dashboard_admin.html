@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM Dashboard</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-light: #eff6ff;
+            --bg-body: #f1f5f9;
+            --surface: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font);
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+            font-size: 14px;
+        }
+
+        /* Layout */
+        .app-container {
+            display: flex;
+            width: 100%;
+            height: 100%;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            padding: 20px;
+            gap: 20px;
+        }
+
+        .sidebar-right {
+            width: 320px;
+            background-color: var(--surface);
+            border-left: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        /* Typography */
+        h1, h2, h3 {
+            color: var(--text-main);
+            font-weight: 600;
+        }
+        h1 { font-size: 1.5rem; }
+        h2 { font-size: 1.1rem; margin-bottom: 12px; }
+        
+        /* Summary Cards */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .summary-card {
+            background: var(--surface);
+            padding: 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .summary-card .title {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .summary-card .value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .summary-card .trend {
+            font-size: 0.8rem;
+            color: var(--success);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Kanban Board */
+        .kanban-section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-height: 350px;
+        }
+
+        .kanban-board {
+            display: flex;
+            gap: 16px;
+            height: 100%;
+            overflow-x: auto;
+        }
+
+        .kanban-column {
+            flex: 1;
+            min-width: 250px;
+            background: var(--bg-body);
+            border-radius: 6px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .kanban-column-header {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .badge {
+            background: var(--border);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            color: var(--text-main);
+        }
+
+        .kanban-card {
+            background: var(--surface);
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            cursor: grab;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+
+        .kanban-card:active {
+            cursor: grabbing;
+        }
+
+        .kanban-card.dragging {
+            opacity: 0.5;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .kanban-card .deal-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .kanban-card .deal-company {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .kanban-card .deal-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+        }
+
+        .kanban-card .deal-value {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        /* Contacts Table */
+        .contacts-section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .contacts-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .search-box {
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            width: 250px;
+            font-size: 0.85rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-box:focus {
+            border-color: var(--primary);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background: var(--bg-body);
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: var(--primary-light);
+        }
+
+        /* Activity Feed */
+        .sidebar-header {
+            padding: 20px 20px 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .feed-list {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .feed-item {
+            display: flex;
+            gap: 12px;
+            position: relative;
+        }
+
+        .feed-item::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 30px;
+            bottom: -20px;
+            width: 1px;
+            background: var(--border);
+        }
+
+        .feed-item:last-child::before {
+            display: none;
+        }
+
+        .feed-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+            z-index: 1;
+        }
+
+        .feed-content {
+            flex: 1;
+            font-size: 0.85rem;
+        }
+
+        .feed-content p {
+            margin-bottom: 4px;
+            line-height: 1.4;
+        }
+
+        .feed-time {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <!-- Main Content -->
+    <main class="main-content">
+        <header>
+            <h1>Sales Dashboard</h1>
+        </header>
+
+        <!-- Summary Cards -->
+        <div class="summary-grid">
+            <div class="summary-card">
+                <div class="title">Total Revenue</div>
+                <div class="value">$124,500</div>
+                <div class="trend">↑ 12% vs last month</div>
+            </div>
+            <div class="summary-card">
+                <div class="title">Active Deals</div>
+                <div class="value">42</div>
+                <div class="trend" style="color: var(--text-muted);">→ Same as last month</div>
+            </div>
+            <div class="summary-card">
+                <div class="title">Win Rate</div>
+                <div class="value">68%</div>
+                <div class="trend">↑ 5% vs last month</div>
+            </div>
+            <div class="summary-card">
+                <div class="title">Avg Deal Size</div>
+                <div class="value">$8,250</div>
+                <div class="trend" style="color: var(--danger);">↓ 2% vs last month</div>
+            </div>
+        </div>
+
+        <!-- Kanban Board -->
+        <div class="kanban-section">
+            <h2>Pipeline</h2>
+            <div class="kanban-board">
+                <!-- Column 1 -->
+                <div class="kanban-column" data-status="lead">
+                    <div class="kanban-column-header">
+                        New Leads <span class="badge">3</span>
+                    </div>
+                    <div class="kanban-card" draggable="true">
+                        <div class="deal-name">Website Redesign</div>
+                        <div class="deal-company">Acme Corp</div>
+                        <div class="deal-meta">
+                            <span class="deal-value">$12,000</span>
+                            <span class="deal-date">Oct 12</span>
+                        </div>
+                    </div>
+                    <div class="kanban-card" draggable="true">
+                        <div class="deal-name">Cloud Migration</div>
+                        <div class="deal-company">TechFlow Inc.</div>
+                        <div class="deal-meta">
+                            <span class="deal-value">$25,000</span>
+                            <span class="deal-date">Oct 14</span>
+                        </div>
+                    </div>
+                    <div class="kanban-card" draggable="true">
+                        <div class="deal-name">SEO Optimization</div>
+                        <div class="deal-company">GrowthWorks</div>
+                        <div class="deal-meta">
+                            <span class="deal-value">$4,500</span>
+                            <span class="deal-date">Oct 15</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Column 2 -->
+                <div class="kanban-column" data-status="meeting">
+                    <div class="kanban-column-header">
+                        In Progress <span class="badge">2</span>
+                    </div>
+                    <div class="kanban-card" draggable="true">
+                        <div class="deal-name">Mobile App Dev</div>
+                        <div class="deal-company">StartupX</div>
+                        <div class="deal-meta">
+                            <span class="deal-value">$45,000</span>
+                            <span class="deal-date">Oct 10</span>
+                        </div>
+                    </div>
+                    <div class="kanban-card" draggable="true">
+                        <div class="deal-name">Security Audit</div>
+                        <div class="deal-company">FinTrust</div>
+                        <div class="deal-meta">
+                            <span class="deal-value">$18,000</span>
+                            <span class="deal-date">Oct 11</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Column 3 -->
+                <div class="kanban-column" data-status="proposal">
+                    <div class="kanban-column-header">
+                        Proposal Sent <span class="badge">1</span>
+                    </div>
+                    <div class="kanban-card" draggable="true">
+                        <div class="deal-name">ERP Implementation</div>
+                        <div class="deal-company">Global Ind.</div>
+                        <div class="deal-meta">
+                            <span class="deal-value">$85,000</span>
+                            <span class="deal-date">Oct 05</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Column 4 -->
+                <div class="kanban-column" data-status="won">
+                    <div class="kanban-column-header">
+                        Closed Won <span class="badge">2</span>
+                    </div>
+                    <div class="kanban-card" draggable="true" style="border-left: 3px solid var(--success);">
+                        <div class="deal-name">UI/UX Revamp</div>
+                        <div class="deal-company">DesignStudio</div>
+                        <div class="deal-meta">
+                            <span class="deal-value">$15,000</span>
+                            <span class="deal-date">Oct 01</span>
+                        </div>
+                    </div>
+                    <div class="kanban-card" draggable="true" style="border-left: 3px solid var(--success);">
+                        <div class="deal-name">Data Analytics Setup</div>
+                        <div class="deal-company">Metrics LLC</div>
+                        <div class="deal-meta">
+                            <span class="deal-value">$22,000</span>
+                            <span class="deal-date">Sep 28</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contacts Table -->
+        <div class="contacts-section">
+            <div class="contacts-header">
+                <h2>Recent Contacts</h2>
+                <input type="text" id="contactSearch" class="search-box" placeholder="Search contacts...">
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Company</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                        <th>Last Contact</th>
+                    </tr>
+                </thead>
+                <tbody id="contactTableBody">
+                    <tr>
+                        <td style="font-weight: 500;">Sarah Jenkins</td>
+                        <td>Acme Corp</td>
+                        <td>sarah.j@acmecorp.com</td>
+                        <td><span style="color: var(--primary);">Active</span></td>
+                        <td>2 hours ago</td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight: 500;">Michael Chen</td>
+                        <td>TechFlow Inc.</td>
+                        <td>m.chen@techflow.io</td>
+                        <td><span style="color: var(--success);">Customer</span></td>
+                        <td>Yesterday</td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight: 500;">Emily Davis</td>
+                        <td>GrowthWorks</td>
+                        <td>emily@growthworks.co</td>
+                        <td><span style="color: var(--warning);">Pending</span></td>
+                        <td>Oct 12, 2023</td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight: 500;">James Wilson</td>
+                        <td>StartupX</td>
+                        <td>james.w@startupx.net</td>
+                        <td><span style="color: var(--primary);">Active</span></td>
+                        <td>Oct 10, 2023</td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight: 500;">Robert Taylor</td>
+                        <td>Global Ind.</td>
+                        <td>rtaylor@globalind.com</td>
+                        <td><span style="color: var(--text-muted);">Inactive</span></td>
+                        <td>Sep 15, 2023</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- Sidebar Activity Feed -->
+    <aside class="sidebar-right">
+        <div class="sidebar-header">
+            <h2>Activity Feed</h2>
+        </div>
+        <div class="feed-list">
+            <div class="feed-item">
+                <div class="feed-icon">SJ</div>
+                <div class="feed-content">
+                    <p><strong>Sarah Jenkins</strong> viewed the <em>Website Redesign</em> proposal.</p>
+                    <span class="feed-time">10 minutes ago</span>
+                </div>
+            </div>
+            <div class="feed-item">
+                <div class="feed-icon" style="background: var(--success); color: white;">✓</div>
+                <div class="feed-content">
+                    <p>Deal <strong>Data Analytics Setup</strong> was marked as Closed Won.</p>
+                    <span class="feed-time">2 hours ago</span>
+                </div>
+            </div>
+            <div class="feed-item">
+                <div class="feed-icon">MC</div>
+                <div class="feed-content">
+                    <p>Meeting scheduled with <strong>Michael Chen</strong> for tomorrow at 10 AM.</p>
+                    <span class="feed-time">4 hours ago</span>
+                </div>
+            </div>
+            <div class="feed-item">
+                <div class="feed-icon" style="background: var(--warning); color: white;">!</div>
+                <div class="feed-content">
+                    <p>Task: Follow up with <strong>Emily Davis</strong> is overdue.</p>
+                    <span class="feed-time">Yesterday</span>
+                </div>
+            </div>
+            <div class="feed-item">
+                <div class="feed-icon">JW</div>
+                <div class="feed-content">
+                    <p><strong>James Wilson</strong> replied to your email regarding <em>Mobile App Dev</em>.</p>
+                    <span class="feed-time">Oct 14, 2023</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+</div>
+
+<script>
+    // Search Functionality
+    const searchInput = document.getElementById('contactSearch');
+    const tableRows = document.querySelectorAll('#contactTableBody tr');
+
+    searchInput.addEventListener('input', function(e) {
+        const searchTerm = e.target.value.toLowerCase();
+
+        tableRows.forEach(row => {
+            const textContent = row.textContent.toLowerCase();
+            if (textContent.includes(searchTerm)) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    });
+
+    // Drag and Drop Functionality
+    const cards = document.querySelectorAll('.kanban-card');
+    const columns = document.querySelectorAll('.kanban-column');
+
+    cards.forEach(card => {
+        card.addEventListener('dragstart', () => {
+            card.classList.add('dragging');
+        });
+
+        card.addEventListener('dragend', () => {
+            card.classList.remove('dragging');
+            updateBadges();
+        });
+    });
+
+    columns.forEach(column => {
+        column.addEventListener('dragover', e => {
+            e.preventDefault();
+            const afterElement = getDragAfterElement(column, e.clientY);
+            const draggable = document.querySelector('.dragging');
+            if (afterElement == null) {
+                column.appendChild(draggable);
+            } else {
+                column.insertBefore(draggable, afterElement);
+            }
+        });
+    });
+
+    function getDragAfterElement(container, y) {
+        const draggableElements = [...container.querySelectorAll('.kanban-card:not(.dragging)')];
+
+        return draggableElements.reduce((closest, child) => {
+            const box = child.getBoundingClientRect();
+            const offset = y - box.top - box.height / 2;
+            if (offset < 0 && offset > closest.offset) {
+                return { offset: offset, element: child };
+            } else {
+                return closest;
+            }
+        }, { offset: Number.NEGATIVE_INFINITY }).element;
+    }
+
+    function updateBadges() {
+        columns.forEach(col => {
+            const badge = col.querySelector('.badge');
+            const cardCount = col.querySelectorAll('.kanban-card').length;
+            if(badge) badge.textContent = cardCount;
+        });
+    }
+</script>
+
+</body>
+</html>

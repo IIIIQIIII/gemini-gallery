@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Overview Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-navy: #0B1D3A;
+            --secondary-navy: #152B4D;
+            --primary-gold: #D4AF37;
+            --light-gold: #F4E8C1;
+            --bg-color: #F5F7FA;
+            --card-bg: #FFFFFF;
+            --text-main: #333333;
+            --text-muted: #666666;
+            --border-color: #E2E8F0;
+            --success: #2E7D32;
+            --danger: #C62828;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background-color: var(--primary-navy);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 4px solid var(--primary-gold);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo span {
+            color: var(--primary-gold);
+        }
+
+        .container {
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        /* Balance Cards */
+        .balances {
+            grid-column: span 12;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .balance-card {
+            border-top: 4px solid var(--primary-navy);
+        }
+
+        .balance-card:nth-child(2) {
+            border-top-color: var(--primary-gold);
+        }
+
+        .balance-amount {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary-navy);
+            margin-bottom: 0.5rem;
+        }
+
+        .balance-change {
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .positive { color: var(--success); }
+        .negative { color: var(--danger); }
+
+        /* Charts Section */
+        .chart-container {
+            grid-column: span 8;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .trend-chart {
+            grid-column: span 1;
+        }
+
+        .donut-chart {
+            grid-column: span 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Quick Transfer */
+        .transfer-form {
+            grid-column: span 4;
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-gold);
+            box-shadow: 0 0 0 2px var(--light-gold);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 0.75rem;
+            background-color: var(--primary-navy);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .btn-submit:hover {
+            background-color: var(--secondary-navy);
+        }
+
+        /* Transaction Table */
+        .transactions {
+            grid-column: span 12;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: #F8FAFC;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background-color: #F8FAFC;
+        }
+
+        .tag {
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .tag-shopping { background: #E3F2FD; color: #1565C0; }
+        .tag-bills { background: #FCE4EC; color: #C2185B; }
+        .tag-income { background: #E8F5E9; color: #2E7D32; }
+        .tag-transfer { background: #FFF8E1; color: #F57F17; }
+
+        @media (max-width: 1024px) {
+            .chart-container { grid-column: span 12; }
+            .transfer-form { grid-column: span 12; }
+            .chart-container { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--primary-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="3" y1="9" x2="21" y2="9"></line>
+                <line x1="9" y1="21" x2="9" y2="9"></line>
+            </svg>
+            Aura<span>Trust</span> Bank
+        </div>
+        <div style="font-weight: 500;">Welcome, J. Doe</div>
+    </header>
+
+    <div class="container">
+        <!-- Balance Cards -->
+        <div class="balances">
+            <div class="card balance-card">
+                <div class="card-title">Checking Account</div>
+                <div class="balance-amount">$14,250.00</div>
+                <div class="balance-change positive">↑ 2.4% vs last month</div>
+            </div>
+            <div class="card balance-card">
+                <div class="card-title">Premium Savings</div>
+                <div class="balance-amount">$85,420.50</div>
+                <div class="balance-change positive">↑ 1.1% vs last month</div>
+            </div>
+            <div class="card balance-card">
+                <div class="card-title">Investment Portfolio</div>
+                <div class="balance-amount">$124,890.75</div>
+                <div class="balance-change negative">↓ 0.8% vs last month</div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="card chart-container">
+            <div class="trend-chart">
+                <div class="card-title">Monthly Cash Flow Trend</div>
+                <canvas id="trendChart" height="200"></canvas>
+            </div>
+            <div class="donut-chart">
+                <div class="card-title">Spending Breakdown</div>
+                <canvas id="donutChart" height="200"></canvas>
+            </div>
+        </div>
+
+        <!-- Quick Transfer -->
+        <div class="card transfer-form">
+            <div class="card-title">Quick Transfer</div>
+            <form onsubmit="event.preventDefault(); alert('Transfer Initiated');">
+                <div class="form-group">
+                    <label>From Account</label>
+                    <select class="form-control">
+                        <option>Checking (...4521)</option>
+                        <option>Savings (...9842)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>To Recipient</label>
+                    <input type="text" class="form-control" placeholder="Name, Email, or Account #">
+                </div>
+                <div class="form-group">
+                    <label>Amount ($)</label>
+                    <input type="number" class="form-control" placeholder="0.00" step="0.01">
+                </div>
+                <button type="submit" class="btn-submit">Initiate Transfer</button>
+            </form>
+        </div>
+
+        <!-- Transaction History -->
+        <div class="card transactions">
+            <div class="card-title">Recent Transactions</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Description</th>
+                        <th>Category</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Feb 20, 2026</td>
+                        <td>Apple Store</td>
+                        <td><span class="tag tag-shopping">Shopping</span></td>
+                        <td class="negative">-$1,299.00</td>
+                        <td>Completed</td>
+                    </tr>
+                    <tr>
+                        <td>Feb 19, 2026</td>
+                        <td>TechCorp Salary</td>
+                        <td><span class="tag tag-income">Income</span></td>
+                        <td class="positive">+$5,420.00</td>
+                        <td>Completed</td>
+                    </tr>
+                    <tr>
+                        <td>Feb 18, 2026</td>
+                        <td>Electric Utility</td>
+                        <td><span class="tag tag-bills">Bills</span></td>
+                        <td class="negative">-$145.20</td>
+                        <td>Completed</td>
+                    </tr>
+                    <tr>
+                        <td>Feb 15, 2026</td>
+                        <td>Transfer to Savings</td>
+                        <td><span class="tag tag-transfer">Transfer</span></td>
+                        <td class="negative">-$1,000.00</td>
+                        <td>Completed</td>
+                    </tr>
+                    <tr>
+                        <td>Feb 14, 2026</td>
+                        <td>Whole Foods Market</td>
+                        <td><span class="tag tag-shopping">Shopping</span></td>
+                        <td class="negative">-$234.85</td>
+                        <td>Pending</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Chart.js Defaults
+        Chart.defaults.font.family = "'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+        Chart.defaults.color = '#666666';
+
+        // Trend Line Chart
+        const trendCtx = document.getElementById('trendChart').getContext('2d');
+        new Chart(trendCtx, {
+            type: 'line',
+            data: {
+                labels: ['Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb'],
+                datasets: [
+                    {
+                        label: 'Income',
+                        data: [6200, 6500, 6100, 8500, 6400, 6800],
+                        borderColor: '#2E7D32',
+                        backgroundColor: 'rgba(46, 125, 50, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    },
+                    {
+                        label: 'Expenses',
+                        data: [4100, 4800, 4200, 5900, 4000, 4300],
+                        borderColor: '#0B1D3A',
+                        backgroundColor: 'rgba(11, 29, 58, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'top' }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: '#E2E8F0' }
+                    },
+                    x: {
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+
+        // Spending Donut Chart
+        const donutCtx = document.getElementById('donutChart').getContext('2d');
+        new Chart(donutCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Housing', 'Food', 'Transport', 'Entertainment', 'Shopping'],
+                datasets: [{
+                    data: [35, 20, 15, 10, 20],
+                    backgroundColor: [
+                        '#0B1D3A', // Navy
+                        '#D4AF37', // Gold
+                        '#152B4D', // Light Navy
+                        '#F4E8C1', // Light Gold
+                        '#4A5568'  // Gray
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '75%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { padding: 20, boxWidth: 12 }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

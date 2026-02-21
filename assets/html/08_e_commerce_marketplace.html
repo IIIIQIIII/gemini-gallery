@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YumDash - Food Delivery</title>
+    <style>
+        :root {
+            --primary: #FF6B6B;
+            --secondary: #FECA57;
+            --bg: #FFF5E6;
+            --surface: #FFFFFF;
+            --text-dark: #2D3436;
+            --text-light: #636E72;
+            --radius: 24px;
+            --shadow: 0 10px 30px rgba(255, 107, 107, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-dark);
+            overflow-x: hidden;
+        }
+
+        /* Navbar */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 5%;
+            background: var(--surface);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 900;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .cart-btn {
+            background: var(--surface);
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .cart-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .badge {
+            background: var(--secondary);
+            color: var(--text-dark);
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 14px;
+            position: absolute;
+            top: -10px;
+            right: -5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .badge.bump {
+            transform: scale(1.3);
+        }
+
+        /* Hero & Search */
+        .hero {
+            padding: 50px 5%;
+            text-align: center;
+            background: linear-gradient(135deg, rgba(255,107,107,0.1) 0%, rgba(254,202,87,0.1) 100%);
+        }
+
+        .hero h1 {
+            font-size: 42px;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 span {
+            color: var(--primary);
+        }
+
+        .search-container {
+            display: flex;
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--surface);
+            border-radius: 50px;
+            padding: 10px;
+            box-shadow: var(--shadow);
+            gap: 10px;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            flex: 1;
+            padding: 0 20px;
+            border-right: 2px solid var(--bg);
+        }
+
+        .input-group:last-child {
+            border-right: none;
+        }
+
+        .input-group span {
+            font-size: 20px;
+            margin-right: 10px;
+        }
+
+        .search-container input {
+            border: none;
+            outline: none;
+            width: 100%;
+            font-size: 16px;
+            color: var(--text-dark);
+        }
+
+        .search-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .search-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* Categories */
+        .categories {
+            padding: 30px 5%;
+        }
+
+        .categories h2 {
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .cat-scroll {
+            display: flex;
+            gap: 20px;
+            overflow-x: auto;
+            padding-bottom: 20px;
+            scrollbar-width: thin;
+            scrollbar-color: var(--primary) var(--bg);
+        }
+
+        .cat-scroll::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        .cat-scroll::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+
+        .cat-card {
+            min-width: 120px;
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .cat-card:hover {
+            transform: translateY(-5px);
+            background: var(--secondary);
+        }
+
+        .cat-card .emoji {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .cat-card p {
+            font-weight: 600;
+        }
+
+        /* Restaurants */
+        .restaurants {
+            padding: 20px 5% 60px;
+        }
+
+        .restaurants h2 {
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .restaurant-card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease;
+        }
+
+        .restaurant-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow);
+        }
+
+        .img-placeholder {
+            height: 200px;
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 80px;
+            position: relative;
+        }
+
+        .tag {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--surface);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .tag.time {
+            left: 15px;
+            right: auto;
+        }
+
+        .card-content {
+            padding: 20px;
+        }
+
+        .card-content h3 {
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+
+        .card-content p {
+            color: var(--text-light);
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .price {
+            font-weight: bold;
+            font-size: 18px;
+            color: var(--primary);
+        }
+
+        .add-btn {
+            background: var(--bg);
+            color: var(--primary);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .add-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Cart Sidebar */
+        .cart-sidebar {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 400px;
+            max-width: 100%;
+            height: 100vh;
+            background: var(--surface);
+            box-shadow: -5px 0 30px rgba(0,0,0,0.1);
+            transition: right 0.4s cubic-bezier(0.175, 0.885, 0.32, 1);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cart-sidebar.open {
+            right: 0;
+        }
+
+        .cart-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--bg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cart-header h2 {
+            font-size: 24px;
+        }
+
+        .close-cart {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-light);
+            transition: color 0.2s;
+        }
+
+        .close-cart:hover {
+            color: var(--primary);
+        }
+
+        .cart-items {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg);
+            padding: 15px;
+            border-radius: 16px;
+        }
+
+        .item-info h4 {
+            margin-bottom: 5px;
+        }
+
+        .item-info p {
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .remove-btn {
+            background: var(--surface);
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .cart-footer {
+            padding: 20px;
+            border-top: 1px solid var(--bg);
+        }
+
+        .total {
+            display: flex;
+            justify-content: space-between;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .checkout-btn:hover {
+            background: #ff5252;
+        }
+
+        .empty-cart {
+            text-align: center;
+            color: var(--text-light);
+            margin-top: 50px;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .overlay.show {
+            display: block;
+            opacity: 1;
+        }
+
+        @media (max-width: 768px) {
+            .search-container {
+                flex-direction: column;
+                border-radius: 20px;
+            }
+            .input-group {
+                border-right: none;
+                border-bottom: 2px solid var(--bg);
+                padding: 15px;
+            }
+            .input-group:last-child {
+                border-bottom: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">🍕 YumDash</div>
+        <button class="cart-btn" onclick="toggleCart()">
+            🛒 Cart
+            <span class="badge" id="cartBadge">0</span>
+        </button>
+    </header>
+
+    <div class="hero">
+        <h1>Delicious food, <span>delivered fast!</span></h1>
+        <div class="search-container">
+            <div class="input-group">
+                <span>📍</span>
+                <input type="text" placeholder="Enter your delivery address">
+            </div>
+            <div class="input-group">
+                <span>🍔</span>
+                <input type="text" placeholder="What are you craving?">
+            </div>
+            <button class="search-btn">Find Food</button>
+        </div>
+    </div>
+
+    <section class="categories">
+        <h2>Craving something specific?</h2>
+        <div class="cat-scroll">
+            <div class="cat-card"><div class="emoji">🍕</div><p>Pizza</p></div>
+            <div class="cat-card"><div class="emoji">🍔</div><p>Burgers</p></div>
+            <div class="cat-card"><div class="emoji">🍣</div><p>Sushi</p></div>
+            <div class="cat-card"><div class="emoji">🥗</div><p>Healthy</p></div>
+            <div class="cat-card"><div class="emoji">🌮</div><p>Mexican</p></div>
+            <div class="cat-card"><div class="emoji">🍰</div><p>Dessert</p></div>
+            <div class="cat-card"><div class="emoji">☕</div><p>Coffee</p></div>
+            <div class="cat-card"><div class="emoji">🍜</div><p>Asian</p></div>
+        </div>
+    </section>
+
+    <section class="restaurants">
+        <h2>Popular Near You</h2>
+        <div class="grid" id="restaurantGrid">
+            <!-- Restaurant cards generated via JS -->
+        </div>
+    </section>
+
+    <!-- Cart Sidebar -->
+    <div class="overlay" id="overlay" onclick="toggleCart()"></div>
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <h2>Your Order 🛍️</h2>
+            <button class="close-cart" onclick="toggleCart()">✕</button>
+        </div>
+        <div class="cart-items" id="cartItems">
+            <div class="empty-cart">
+                <div style="font-size: 50px; margin-bottom: 10px;">🍽️</div>
+                <p>Your cart is empty!</p>
+            </div>
+        </div>
+        <div class="cart-footer">
+            <div class="total">
+                <span>Total:</span>
+                <span id="cartTotal">$0.00</span>
+            </div>
+            <button class="checkout-btn">Checkout Now</button>
+        </div>
+    </div>
+
+    <script>
+        const restaurants = [
+            { id: 1, name: "Luigi's Pizza Oven", type: "Italian • Pizza", rating: "4.8", time: "25-35 min", price: 18.50, emoji: "🍕" },
+            { id: 2, name: "Smash Burger Joint", type: "American • Burgers", rating: "4.6", time: "15-25 min", price: 12.99, emoji: "🍔" },
+            { id: 3, name: "Tokyo Roll House", type: "Japanese • Sushi", rating: "4.9", time: "30-45 min", price: 24.00, emoji: "🍣" },
+            { id: 4, name: "El Taco Loco", type: "Mexican • Tacos", rating: "4.5", time: "20-30 min", price: 10.50, emoji: "🌮" },
+            { id: 5, name: "Green Bowl Co.", type: "Healthy • Salads", rating: "4.7", time: "15-20 min", price: 14.00, emoji: "🥗" },
+            { id: 6, name: "Wok This Way", type: "Asian • Noodles", rating: "4.4", time: "25-40 min", price: 16.75, emoji: "🍜" }
+        ];
+
+        let cart = [];
+
+        // Render Restaurants
+        const grid = document.getElementById('restaurantGrid');
+        restaurants.forEach(r => {
+            const card = document.createElement('div');
+            card.className = 'restaurant-card';
+            card.innerHTML = `
+                <div class="img-placeholder">
+                    ${r.emoji}
+                    <div class="tag time">⏱️ ${r.time}</div>
+                    <div class="tag rating">⭐ ${r.rating}</div>
+                </div>
+                <div class="card-content">
+                    <h3>${r.name}</h3>
+                    <p>${r.type}</p>
+                    <div class="card-footer">
+                        <span class="price">$${r.price.toFixed(2)}</span>
+                        <button class="add-btn" onclick="addToCart(${r.id})">Add to Cart</button>
+                    </div>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+
+        // Cart Logic
+        function addToCart(id) {
+            const item = restaurants.find(r => r.id === id);
+            cart.push(item);
+            updateCart();
+            bumpBadge();
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCart();
+        }
+
+        function updateCart() {
+            const badge = document.getElementById('cartBadge');
+            const itemsContainer = document.getElementById('cartItems');
+            const totalEl = document.getElementById('cartTotal');
+
+            // Update badge
+            badge.innerText = cart.length;
+
+            // Update Items
+            if (cart.length === 0) {
+                itemsContainer.innerHTML = `
+                    <div class="empty-cart">
+                        <div style="font-size: 50px; margin-bottom: 10px;">🍽️</div>
+                        <p>Your cart is empty!</p>
+                    </div>`;
+                totalEl.innerText = '$0.00';
+                return;
+            }
+
+            itemsContainer.innerHTML = '';
+            let total = 0;
+
+            cart.forEach((item, index) => {
+                total += item.price;
+                itemsContainer.innerHTML += `
+                    <div class="cart-item">
+                        <div class="item-info">
+                            <h4>${item.emoji} ${item.name}</h4>
+                            <p>$${item.price.toFixed(2)}</p>
+                        </div>
+                        <button class="remove-btn" onclick="removeFromCart(${index})">✕</button>
+                    </div>
+                `;
+            });
+
+            totalEl.innerText = `$${total.toFixed(2)}`;
+        }
+
+        function toggleCart() {
+            const sidebar = document.getElementById('cartSidebar');
+            const overlay = document.getElementById('overlay');
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('show');
+        }
+
+        function bumpBadge() {
+            const badge = document.getElementById('cartBadge');
+            badge.classList.remove('bump');
+            void badge.offsetWidth; // trigger reflow
+            badge.classList.add('bump');
+        }
+    </script>
+</body>
+</html>

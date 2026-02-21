@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Color Palette Generator</title>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --surface-color: #1e1e1e;
+            --text-main: #ffffff;
+            --text-muted: #a0a0a0;
+            --border-color: #333333;
+            --accent: #4f46e5;
+            --accent-hover: #4338ca;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Toolbar */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background-color: var(--surface-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .logo {
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        select {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            outline: none;
+            cursor: pointer;
+        }
+
+        button {
+            background-color: var(--surface-color);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        button:hover {
+            background-color: #2a2a2a;
+        }
+
+        button.primary {
+            background-color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        button.primary:hover {
+            background-color: var(--accent-hover);
+            border-color: var(--accent-hover);
+        }
+
+        /* Palette Container */
+        main {
+            display: flex;
+            flex: 1;
+            width: 100%;
+        }
+
+        .color-column {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            padding-bottom: 4rem;
+            transition: background-color 0.3s ease;
+            position: relative;
+        }
+
+        .color-column:hover .hex-code {
+            transform: scale(1.1);
+        }
+
+        /* Swatch Controls */
+        .swatch-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            align-items: center;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+        }
+
+        .color-column:hover .swatch-controls,
+        .color-column:focus-within .swatch-controls {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .hex-code {
+            font-size: 1.5rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(4px);
+            transition: transform 0.2s;
+            position: relative;
+        }
+
+        .lock-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(4px);
+        }
+
+        .lock-btn svg {
+            width: 24px;
+            height: 24px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* Tooltip */
+        .tooltip {
+            position: absolute;
+            top: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #000;
+            color: #fff;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+
+        .tooltip.show {
+            opacity: 1;
+        }
+
+        /* Modal Export */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--surface-color);
+            padding: 2rem;
+            border-radius: 12px;
+            width: 400px;
+            max-width: 90%;
+            border: 1px solid var(--border-color);
+        }
+
+        .modal h2 {
+            margin-bottom: 1rem;
+            font-size: 1.25rem;
+        }
+
+        .modal textarea {
+            width: 100%;
+            height: 150px;
+            background: var(--bg-color);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 1rem;
+            font-family: monospace;
+            resize: none;
+            margin-bottom: 1rem;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            main {
+                flex-direction: column;
+            }
+            .color-column {
+                flex-direction: row;
+                justify-content: space-between;
+                padding: 0 2rem;
+                align-items: center;
+            }
+            .swatch-controls {
+                flex-direction: row-reverse;
+                opacity: 1;
+                transform: none;
+            }
+            .tooltip {
+                top: 50%;
+                left: -60px;
+                transform: translateY(-50%);
+            }
+            header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">PaletteGen</div>
+        <div class="controls">
+            <select id="mode-selector">
+                <option value="random">Random</option>
+                <option value="analogous">Analogous</option>
+                <option value="complementary">Complementary</option>
+                <option value="triadic">Triadic</option>
+            </select>
+            <button id="export-btn">Export CSS</button>
+            <button id="generate-btn" class="primary">Generate (Space)</button>
+        </div>
+    </header>
+
+    <main id="palette-container">
+        <!-- Columns generated via JS -->
+    </main>
+
+    <!-- Export Modal -->
+    <div class="modal-overlay" id="export-modal">
+        <div class="modal">
+            <h2>Export as CSS Variables</h2>
+            <textarea id="css-output" readonly></textarea>
+            <div class="modal-actions">
+                <button id="close-modal">Close</button>
+                <button id="copy-css-btn" class="primary">Copy CSS</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const state = {
+            colors: [],
+            locks: [false, false, false, false, false],
+            mode: 'random'
+        };
+
+        const container = document.getElementById('palette-container');
+        const generateBtn = document.getElementById('generate-btn');
+        const modeSelector = document.getElementById('mode-selector');
+        const exportBtn = document.getElementById('export-btn');
+        const exportModal = document.getElementById('export-modal');
+        const closeModal = document.getElementById('close-modal');
+        const cssOutput = document.getElementById('css-output');
+        const copyCssBtn = document.getElementById('copy-css-btn');
+
+        // Color Utilities
+        function hslToHex(h, s, l) {
+            l /= 100;
+            const a = s * Math.min(l, 1 - l) / 100;
+            const f = n => {
+                const k = (n + h / 30) % 12;
+                const color = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+                return Math.round(255 * color).toString(16).padStart(2, '0');
+            };
+            return `#${f(0)}${f(8)}${f(4)}`.toUpperCase();
+        }
+
+        function getLuminance(hex) {
+            const rgb = parseInt(hex.slice(1), 16);
+            const r = (rgb >> 16) & 0xff;
+            const g = (rgb >>  8) & 0xff;
+            const b = (rgb >>  0) & 0xff;
+            // Simple luminance formula
+            return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+        }
+
+        function getContrastColor(hex) {
+            return getLuminance(hex) > 0.5 ? '#000000' : '#FFFFFF';
+        }
+
+        // Palette Generation Math
+        function generateColors() {
+            const mode = modeSelector.value;
+            let newColors = [];
+            
+            // Base hue
+            let baseH = Math.floor(Math.random() * 360);
+            let baseS = Math.floor(Math.random() * 50) + 50; // 50-100%
+            let baseL = Math.floor(Math.random() * 40) + 30; // 30-70%
+
+            for(let i=0; i<5; i++) {
+                if(state.locks[i] && state.colors[i]) {
+                    newColors.push(state.colors[i]);
+                    continue;
+                }
+
+                let h, s, l;
+
+                switch(mode) {
+                    case 'analogous':
+                        h = (baseH + (i * 30)) % 360;
+                        s = baseS;
+                        l = baseL + (i%2===0 ? 10 : -10); // Slight lightness variation
+                        break;
+                    case 'complementary':
+                        // Base, comp, base light, comp light, base dark
+                        const offsets = [0, 180, 0, 180, 0];
+                        const lOffsets = [0, 0, 20, 20, -15];
+                        h = (baseH + offsets[i]) % 360;
+                        s = baseS;
+                        l = Math.max(10, Math.min(90, baseL + lOffsets[i]));
+                        break;
+                    case 'triadic':
+                        const tOffsets = [0, 120, 240, 120, 240];
+                        const tlOffsets = [0, 0, 0, 20, 20];
+                        h = (baseH + tOffsets[i]) % 360;
+                        s = baseS;
+                        l = Math.max(10, Math.min(90, baseL + tlOffsets[i]));
+                        break;
+                    case 'random':
+                    default:
+                        h = Math.floor(Math.random() * 360);
+                        s = Math.floor(Math.random() * 60) + 40;
+                        l = Math.floor(Math.random() * 60) + 20;
+                        break;
+                }
+                newColors.push(hslToHex(h, s, l));
+            }
+
+            state.colors = newColors;
+            renderPalette();
+        }
+
+        // Render
+        function renderPalette() {
+            container.innerHTML = '';
+            
+            state.colors.forEach((color, index) => {
+                const col = document.createElement('div');
+                col.className = 'color-column';
+                col.style.backgroundColor = color;
+                
+                const textColor = getContrastColor(color);
+                col.style.color = textColor;
+
+                const isLocked = state.locks[index];
+                const lockIcon = isLocked ? 
+                    `<svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>` : 
+                    `<svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></svg>`;
+
+                col.innerHTML = `
+                    <div class="swatch-controls">
+                        <button class="lock-btn" data-index="${index}" style="color: ${textColor}">
+                            ${lockIcon}
+                        </button>
+                        <div class="hex-code" data-color="${color}" style="color: ${textColor}">
+                            ${color}
+                            <span class="tooltip">Copied!</span>
+                        </div>
+                    </div>
+                `;
+
+                container.appendChild(col);
+            });
+
+            // Bind events to new elements
+            document.querySelectorAll('.lock-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const idx = parseInt(e.currentTarget.dataset.index);
+                    state.locks[idx] = !state.locks[idx];
+                    renderPalette();
+                });
+            });
+
+            document.querySelectorAll('.hex-code').forEach(el => {
+                el.addEventListener('click', async (e) => {
+                    const color = e.currentTarget.dataset.color;
+                    await navigator.clipboard.writeText(color);
+                    const tooltip = e.currentTarget.querySelector('.tooltip');
+                    tooltip.classList.add('show');
+                    setTimeout(() => tooltip.classList.remove('show'), 1500);
+                });
+            });
+        }
+
+        // Export CSS
+        function generateCSSVariables() {
+            let css = `:root {\n`;
+            state.colors.forEach((color, i) => {
+                css += `  --color-${i + 1}: ${color};\n`;
+            });
+            css += `}`;
+            return css;
+        }
+
+        // Event Listeners
+        generateBtn.addEventListener('click', generateColors);
+        
+        document.addEventListener('keydown', (e) => {
+            if(e.code === 'Space' && e.target.tagName !== 'BUTTON' && e.target.tagName !== 'SELECT') {
+                e.preventDefault();
+                generateColors();
+            }
+        });
+
+        exportBtn.addEventListener('click', () => {
+            cssOutput.value = generateCSSVariables();
+            exportModal.classList.add('active');
+        });
+
+        closeModal.addEventListener('click', () => {
+            exportModal.classList.remove('active');
+        });
+
+        copyCssBtn.addEventListener('click', async () => {
+            await navigator.clipboard.writeText(cssOutput.value);
+            const originalText = copyCssBtn.innerText;
+            copyCssBtn.innerText = "Copied!";
+            setTimeout(() => {
+                copyCssBtn.innerText = originalText;
+            }, 1500);
+        });
+
+        exportModal.addEventListener('click', (e) => {
+            if(e.target === exportModal) {
+                exportModal.classList.remove('active');
+            }
+        });
+
+        // Init
+        generateColors();
+    </script>
+</body>
+</html>

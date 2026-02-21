@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stellar | Space Theme Landing Page</title>
+    <style>
+        :root {
+            --bg-color: #030014;
+            --text-color: #ffffff;
+            --accent: #00d2ff;
+            --accent-secondary: #3a7bd5;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Star Field Background */
+        .stars, .twinkling, .clouds {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .stars {
+            background: #000 url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><circle cx="20" cy="20" r="1.5" fill="white" opacity="0.8"/><circle cx="150" cy="80" r="1" fill="white" opacity="0.5"/><circle cx="300" cy="40" r="2" fill="white" opacity="0.9"/><circle cx="80" cy="300" r="1.5" fill="white" opacity="0.7"/><circle cx="250" cy="250" r="1" fill="white" opacity="0.4"/><circle cx="350" cy="350" r="2" fill="white" opacity="0.8"/></svg>') repeat top center;
+            z-index: -3;
+        }
+
+        .twinkling {
+            background: transparent url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><circle cx="50" cy="150" r="1" fill="white"/><circle cx="200" cy="200" r="1.5" fill="white"/><circle cx="350" cy="100" r="2" fill="white"/><circle cx="100" cy="350" r="1" fill="white"/></svg>') repeat top center;
+            z-index: -2;
+            animation: move-twink-back 150s linear infinite;
+            opacity: 0.5;
+        }
+
+        @keyframes move-twink-back {
+            from { background-position: 0 0; }
+            to { background-position: -10000px 5000px; }
+        }
+
+        /* Morphing Blob */
+        .blob {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 500px;
+            height: 500px;
+            background: linear-gradient(180deg, rgba(0, 210, 255, 0.2) 0%, rgba(58, 123, 213, 0.2) 100%);
+            mix-blend-mode: screen;
+            animation: morph 8s ease-in-out infinite;
+            border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+            transition: all 1s ease-in-out;
+            z-index: -1;
+            filter: blur(20px);
+        }
+
+        @keyframes morph {
+            0% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
+            50% { border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%; }
+            100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
+        }
+
+        /* Layout & Sections */
+        section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 5rem 10%;
+            position: relative;
+            z-index: 1;
+        }
+
+        .content-wrapper {
+            max-width: 1200px;
+            width: 100%;
+            text-align: center;
+        }
+
+        /* Typography & Styles */
+        h1 {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, var(--accent), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 2px;
+        }
+
+        h2 {
+            font-size: 3rem;
+            margin-bottom: 2rem;
+            color: #fff;
+        }
+
+        p {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            color: #ccc;
+            max-width: 800px;
+            margin: 0 auto 2rem;
+        }
+
+        /* Floating Elements */
+        .floating {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+            100% { transform: translateY(0px); }
+        }
+
+        /* Text Reveal on Scroll */
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 1s cubic-bezier(0.5, 0, 0, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal.delay-1 { transition-delay: 0.2s; }
+        .reveal.delay-2 { transition-delay: 0.4s; }
+
+        /* Animated Counters */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 4rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 3rem 2rem;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-10px);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .counter {
+            font-size: 4rem;
+            font-weight: bold;
+            color: var(--accent);
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-block;
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            background: linear-gradient(45deg, var(--accent), var(--accent-secondary));
+            color: #fff;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: all 0.5s ease;
+        }
+
+        .btn:hover::after {
+            left: 100%;
+        }
+
+        .btn:hover {
+            box-shadow: 0 0 20px rgba(0, 210, 255, 0.5);
+            transform: scale(1.05);
+        }
+
+        /* Parallax Layer */
+        .parallax-element {
+            position: absolute;
+            opacity: 0.3;
+            pointer-events: none;
+            transition: transform 0.1s linear;
+        }
+
+        .planet {
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #4a5568, #1a202c);
+            box-shadow: inset -20px -20px 40px rgba(0,0,0,0.5), 0 0 20px rgba(74, 85, 104, 0.2);
+            top: 20%;
+            right: -100px;
+            z-index: 0;
+        }
+
+        .moon {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #e2e8f0, #718096);
+            bottom: 10%;
+            left: 10%;
+            z-index: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Background Animations -->
+    <div class="stars"></div>
+    <div class="twinkling"></div>
+    <div class="blob"></div>
+
+    <!-- Parallax Elements -->
+    <div class="parallax-element planet" data-speed="0.2"></div>
+    <div class="parallax-element moon" data-speed="-0.5"></div>
+
+    <!-- Hero Section -->
+    <section id="hero">
+        <div class="content-wrapper floating">
+            <h1 class="reveal">Explore The Cosmos</h1>
+            <p class="reveal delay-1">Embark on a journey through the digital universe. Experience fluid animations, cutting-edge design, and boundless possibilities.</p>
+            <div class="reveal delay-2">
+                <a href="#features" class="btn">Start Journey</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features">
+        <div class="content-wrapper">
+            <h2 class="reveal">Beyond Limits</h2>
+            <p class="reveal delay-1">Our technology pushes the boundaries of what's possible on the web. Seamless transitions, particle physics, and pure imagination rendered in real-time.</p>
+            
+            <div class="stats-grid">
+                <div class="stat-card reveal delay-1">
+                    <h3>Light Speed</h3>
+                    <p style="margin-top: 1rem; font-size: 1rem;">Optimized performance that loads faster than a shooting star.</p>
+                </div>
+                <div class="stat-card reveal delay-2">
+                    <h3>Zero Gravity</h3>
+                    <p style="margin-top: 1rem; font-size: 1rem;">Fluid interfaces that make navigating feel weightless.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section id="stats">
+        <div class="content-wrapper">
+            <h2 class="reveal">Galactic Scale</h2>
+            <div class="stats-grid">
+                <div class="stat-card reveal">
+                    <span class="counter" data-target="8492">0</span>
+                    <p>Systems Explored</p>
+                </div>
+                <div class="stat-card reveal delay-1">
+                    <span class="counter" data-target="99">0</span>
+                    <span style="font-size: 4rem; font-weight: bold; color: var(--accent);">%</span>
+                    <p>Uptime Constellation</p>
+                </div>
+                <div class="stat-card reveal delay-2">
+                    <span class="counter" data-target="15000">0</span>
+                    <p>Active Astronauts</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer / Contact -->
+    <section id="contact" style="min-height: 50vh;">
+        <div class="content-wrapper reveal">
+            <h2>Ready to Launch?</h2>
+            <p>Join the fleet today and take your digital presence into the stratosphere.</p>
+            <a href="#" class="btn floating">Initialize Sequence</a>
+        </div>
+    </section>
+
+    <script>
+        // Intersection Observer for Scroll Animations (Text Reveal)
+        const revealElements = document.querySelectorAll('.reveal');
+        
+        const revealObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, {
+            threshold: 0.15
+        });
+
+        revealElements.forEach(el => revealObserver.observe(el));
+
+        // Intersection Observer for Animated Counters
+        const counters = document.querySelectorAll('.counter');
+        let hasCounted = false;
+
+        const counterObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting && !entry.target.classList.contains('counted')) {
+                    entry.target.classList.add('counted');
+                    const target = +entry.target.getAttribute('data-target');
+                    const duration = 2000; // 2 seconds
+                    const increment = target / (duration / 16); // 60fps
+                    let current = 0;
+
+                    const updateCounter = () => {
+                        current += increment;
+                        if (current < target) {
+                            entry.target.innerText = Math.ceil(current);
+                            requestAnimationFrame(updateCounter);
+                        } else {
+                            entry.target.innerText = target;
+                        }
+                    };
+                    updateCounter();
+                }
+            });
+        }, { threshold: 0.5 });
+
+        counters.forEach(counter => counterObserver.observe(counter));
+
+        // Parallax Scrolling Effect
+        document.addEventListener('mousemove', (e) => {
+            const parallaxElements = document.querySelectorAll('.parallax-element');
+            const x = (window.innerWidth - e.pageX * 2) / 100;
+            const y = (window.innerHeight - e.pageY * 2) / 100;
+
+            parallaxElements.forEach(el => {
+                const speed = el.getAttribute('data-speed');
+                el.style.transform = `translateX(${x * speed}px) translateY(${y * speed}px)`;
+            });
+        });
+
+        // Mouse follow blob effect
+        const blob = document.querySelector('.blob');
+        document.addEventListener('mousemove', (e) => {
+            blob.style.left = e.clientX + 'px';
+            blob.style.top = e.clientY + 'px';
+        });
+    </script>
+</body>
+</html>

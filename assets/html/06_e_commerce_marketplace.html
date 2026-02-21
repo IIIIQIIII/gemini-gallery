@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aura Pro - Premium Headphones</title>
+    <style>
+        :root {
+            --primary-color: #1d1d1f;
+            --secondary-color: #86868b;
+            --bg-color: #ffffff;
+            --surface-color: #f5f5f7;
+            --border-color: #d2d2d7;
+            --accent-color: #0071e3;
+            --font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--primary-color);
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            display: flex;
+            gap: 60px;
+        }
+
+        /* Gallery Section */
+        .gallery {
+            flex: 1;
+            position: sticky;
+            top: 40px;
+            height: fit-content;
+        }
+
+        .main-image-container {
+            background-color: var(--surface-color);
+            border-radius: 24px;
+            padding: 40px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 500px;
+            overflow: hidden;
+        }
+
+        .main-image {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transition: opacity 0.3s ease;
+        }
+
+        .thumbnails {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+        }
+
+        .thumbnail {
+            width: 80px;
+            height: 80px;
+            background-color: var(--surface-color);
+            border-radius: 12px;
+            padding: 10px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .thumbnail.active {
+            border-color: var(--accent-color);
+        }
+
+        .thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        /* Product Details Section */
+        .details {
+            flex: 1;
+            padding-top: 20px;
+        }
+
+        .new-badge {
+            color: #bf4800;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        h1 {
+            font-size: 48px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            margin-bottom: 12px;
+        }
+
+        .price {
+            font-size: 24px;
+            font-weight: 400;
+            margin-bottom: 24px;
+        }
+
+        /* Ratings */
+        .rating {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 32px;
+        }
+
+        .stars {
+            color: #f5c518;
+            font-size: 18px;
+        }
+
+        .review-count {
+            color: var(--secondary-color);
+            font-size: 14px;
+        }
+
+        .description {
+            font-size: 17px;
+            color: var(--secondary-color);
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+
+        /* Color Picker */
+        .section-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .color-options {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 40px;
+        }
+
+        .color-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            outline: 2px solid transparent;
+            outline-offset: 2px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .color-btn.active {
+            outline-color: var(--accent-color);
+        }
+
+        .color-silver { background-color: #e3e4e5; }
+        .color-spacegray { background-color: #4a4a4c; }
+        .color-midnight { background-color: #1c2230; }
+
+        /* Add to Cart Area */
+        .action-area {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 60px;
+        }
+
+        .quantity-selector {
+            display: flex;
+            align-items: center;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+            height: 54px;
+        }
+
+        .qty-btn {
+            background: none;
+            border: none;
+            width: 44px;
+            height: 100%;
+            font-size: 20px;
+            color: var(--primary-color);
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .qty-btn:hover {
+            background-color: var(--surface-color);
+        }
+
+        .qty-input {
+            width: 40px;
+            text-align: center;
+            border: none;
+            font-size: 16px;
+            font-weight: 600;
+            font-family: var(--font-family);
+            pointer-events: none;
+        }
+
+        .add-to-cart {
+            flex: 1;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s, background-color 0.2s;
+            font-family: var(--font-family);
+        }
+
+        .add-to-cart:hover {
+            background-color: #000000;
+        }
+
+        .add-to-cart:active {
+            transform: scale(0.98);
+        }
+
+        /* Accordion */
+        .accordion {
+            border-top: 1px solid var(--border-color);
+        }
+
+        .accordion-item {
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .accordion-header {
+            width: 100%;
+            padding: 24px 0;
+            background: none;
+            border: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--primary-color);
+            cursor: pointer;
+            font-family: var(--font-family);
+        }
+
+        .accordion-icon {
+            font-size: 24px;
+            font-weight: 300;
+            transition: transform 0.3s ease;
+        }
+
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            color: var(--secondary-color);
+        }
+
+        .accordion-content-inner {
+            padding-bottom: 24px;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .accordion-item.active .accordion-icon {
+            transform: rotate(45deg);
+        }
+
+        .specs-list {
+            list-style: none;
+        }
+
+        .specs-list li {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--surface-color);
+        }
+
+        @media (max-width: 900px) {
+            .container {
+                flex-direction: column;
+                padding: 20px;
+            }
+            .gallery {
+                position: static;
+            }
+            .main-image-container {
+                height: 350px;
+            }
+            h1 {
+                font-size: 36px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Gallery -->
+    <div class="gallery">
+        <div class="main-image-container">
+            <!-- Using a placeholder SVGs to represent headphones -->
+            <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='%231d1d1f'><path d='M50,15 C30,15 15,30 15,50 L15,75 C15,80.5 19.5,85 25,85 L30,85 C35.5,85 40,80.5 40,75 L40,55 C40,49.5 35.5,45 30,45 L25,45 L25,50 C25,36 36,25 50,25 C64,25 75,36 75,50 L75,45 L70,45 C64.5,45 60,49.5 60,55 L60,75 C60,80.5 64.5,85 70,85 L75,85 C80.5,85 85,80.5 85,75 L85,50 C85,30 70,15 50,15 Z'/></svg>" alt="Aura Pro Headphones" class="main-image" id="mainImage">
+        </div>
+        <div class="thumbnails">
+            <div class="thumbnail active" onclick="changeImage(this, 'front')">
+                <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='%231d1d1f'><path d='M50,15 C30,15 15,30 15,50 L15,75 C15,80.5 19.5,85 25,85 L30,85 C35.5,85 40,80.5 40,75 L40,55 C40,49.5 35.5,45 30,45 L25,45 L25,50 C25,36 36,25 50,25 C64,25 75,36 75,50 L75,45 L70,45 C64.5,45 60,49.5 60,55 L60,75 C60,80.5 64.5,85 70,85 L75,85 C80.5,85 85,80.5 85,75 L85,50 C85,30 70,15 50,15 Z'/></svg>" alt="Front View">
+            </div>
+            <div class="thumbnail" onclick="changeImage(this, 'side')">
+                <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='%231d1d1f'><rect x='35' y='25' width='30' height='60' rx='15'/></svg>" alt="Side View">
+            </div>
+            <div class="thumbnail" onclick="changeImage(this, 'case')">
+                <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='%231d1d1f'><rect x='20' y='30' width='60' height='40' rx='10'/></svg>" alt="Case View">
+            </div>
+        </div>
+    </div>
+
+    <!-- Details -->
+    <div class="details">
+        <div class="new-badge">New Release</div>
+        <h1>Aura Pro</h1>
+        <div class="price">$349.00</div>
+        
+        <div class="rating">
+            <div class="stars">★★★★★</div>
+            <div class="review-count">4.9 (1,024 reviews)</div>
+        </div>
+
+        <p class="description">
+            Experience high-fidelity audio like never before. The Aura Pro delivers immersive spatial sound, industry-leading active noise cancellation, and all-day comfort with its meticulously crafted acoustic architecture.
+        </p>
+
+        <!-- Color Picker -->
+        <div class="section-title">Color - <span id="colorName">Midnight</span></div>
+        <div class="color-options">
+            <button class="color-btn color-midnight active" aria-label="Midnight" onclick="selectColor(this, 'Midnight', '%231d1d1f')"></button>
+            <button class="color-btn color-spacegray" aria-label="Space Gray" onclick="selectColor(this, 'Space Gray', '%234a4a4c')"></button>
+            <button class="color-btn color-silver" aria-label="Silver" onclick="selectColor(this, 'Silver', '%23e3e4e5')"></button>
+        </div>
+
+        <!-- Add to Cart -->
+        <div class="action-area">
+            <div class="quantity-selector">
+                <button class="qty-btn" onclick="updateQty(-1)">−</button>
+                <input type="text" id="qtyInput" class="qty-input" value="1" readonly>
+                <button class="qty-btn" onclick="updateQty(1)">+</button>
+            </div>
+            <button class="add-to-cart" onclick="addToCart()">Add to Bag</button>
+        </div>
+
+        <!-- Accordion -->
+        <div class="accordion">
+            <div class="accordion-item">
+                <button class="accordion-header" onclick="toggleAccordion(this)">
+                    Key Features
+                    <span class="accordion-icon">+</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="accordion-content-inner">
+                        • Pro-level Active Noise Cancellation<br>
+                        • Transparency mode for hearing the world around you<br>
+                        • Personalized Spatial Audio with dynamic head tracking<br>
+                        • Up to 30 hours of listening time
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <button class="accordion-header" onclick="toggleAccordion(this)">
+                    Tech Specs
+                    <span class="accordion-icon">+</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="accordion-content-inner">
+                        <ul class="specs-list">
+                            <li><span>Weight</span><span>240g</span></li>
+                            <li><span>Connectivity</span><span>Bluetooth 5.3</span></li>
+                            <li><span>Battery Life</span><span>30 hours (ANC on)</span></li>
+                            <li><span>Charging Port</span><span>USB-C</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <button class="accordion-header" onclick="toggleAccordion(this)">
+                    In the Box
+                    <span class="accordion-icon">+</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="accordion-content-inner">
+                        • Aura Pro Headphones<br>
+                        • Smart Travel Case<br>
+                        • USB-C Charge Cable (1m)<br>
+                        • Quick Start Guide
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Image Gallery Logic
+    let currentColorHex = '%231d1d1f';
+    let currentView = 'front';
+
+    const svgs = {
+        front: `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='COLOR'><path d='M50,15 C30,15 15,30 15,50 L15,75 C15,80.5 19.5,85 25,85 L30,85 C35.5,85 40,80.5 40,75 L40,55 C40,49.5 35.5,45 30,45 L25,45 L25,50 C25,36 36,25 50,25 C64,25 75,36 75,50 L75,45 L70,45 C64.5,45 60,49.5 60,55 L60,75 C60,80.5 64.5,85 70,85 L75,85 C80.5,85 85,80.5 85,75 L85,50 C85,30 70,15 50,15 Z'/></svg>`,
+        side: `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='COLOR'><rect x='35' y='25' width='30' height='60' rx='15'/></svg>`,
+        case: `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='COLOR'><rect x='20' y='30' width='60' height='40' rx='10'/></svg>`
+    };
+
+    function updateMainImage() {
+        const mainImage = document.getElementById('mainImage');
+        mainImage.style.opacity = 0;
+        
+        setTimeout(() => {
+            const svgContent = svgs[currentView].replace('COLOR', currentColorHex);
+            mainImage.src = `data:image/svg+xml;utf8,${svgContent}`;
+            mainImage.style.opacity = 1;
+        }, 150);
+    }
+
+    function changeImage(element, view) {
+        document.querySelectorAll('.thumbnail').forEach(t => t.classList.remove('active'));
+        element.classList.add('active');
+        currentView = view;
+        updateMainImage();
+    }
+
+    // Color Selection Logic
+    function selectColor(element, name, hexCode) {
+        document.querySelectorAll('.color-btn').forEach(btn => btn.classList.remove('active'));
+        element.classList.add('active');
+        document.getElementById('colorName').innerText = name;
+        
+        currentColorHex = hexCode;
+        updateMainImage();
+
+        // Update thumbnail SVGs to match color
+        const thumbs = document.querySelectorAll('.thumbnail img');
+        thumbs[0].src = `data:image/svg+xml;utf8,${svgs.front.replace('COLOR', currentColorHex)}`;
+        thumbs[1].src = `data:image/svg+xml;utf8,${svgs.side.replace('COLOR', currentColorHex)}`;
+        thumbs[2].src = `data:image/svg+xml;utf8,${svgs.case.replace('COLOR', currentColorHex)}`;
+    }
+
+    // Quantity Logic
+    function updateQty(change) {
+        const input = document.getElementById('qtyInput');
+        let val = parseInt(input.value) + change;
+        if (val >= 1 && val <= 10) {
+            input.value = val;
+        }
+    }
+
+    // Add to Cart Logic
+    function addToCart() {
+        const btn = document.querySelector('.add-to-cart');
+        const qty = document.getElementById('qtyInput').value;
+        const color = document.getElementById('colorName').innerText;
+        
+        btn.innerText = 'Added!';
+        btn.style.backgroundColor = '#34c759'; // Success green
+        
+        setTimeout(() => {
+            btn.innerText = 'Add to Bag';
+            btn.style.backgroundColor = 'var(--primary-color)';
+        }, 2000);
+    }
+
+    // Accordion Logic
+    function toggleAccordion(button) {
+        const item = button.parentElement;
+        const content = item.querySelector('.accordion-content');
+        const isActive = item.classList.contains('active');
+
+        // Close all
+        document.querySelectorAll('.accordion-item').forEach(acc => {
+            acc.classList.remove('active');
+            acc.querySelector('.accordion-content').style.maxHeight = null;
+        });
+
+        // Open clicked if it wasn't active
+        if (!isActive) {
+            item.classList.add('active');
+            content.style.maxHeight = content.querySelector('.accordion-content-inner').offsetHeight + "px";
+        }
+    }
+</script>
+
+</body>
+</html>

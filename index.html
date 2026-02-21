@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gemini 3.1 Pro — Generated Website Gallery</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230c0c0f'/><text x='50' y='72' font-family='system-ui' font-size='68' font-weight='700' fill='%237dd3fc' text-anchor='middle'>G</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..800;1,9..40,300..800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0c0c0f;--surface:#16161a;--surface2:#1e1e24;--border:#2a2a32;
+  --text:#e8e8ed;--text2:#9898a4;--text3:#5c5c6a;
+  --accent:#7dd3fc;
+  --radius:10px;--radius-sm:6px;
+  --font-body:'DM Sans',system-ui,sans-serif;
+  --font-mono:'JetBrains Mono',monospace;
+}
+html{font-size:16px;scroll-behavior:smooth}
+body{
+  font-family:var(--font-body);background:var(--bg);color:var(--text);
+  line-height:1.5;min-height:100vh;overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+/* noise overlay */
+body::before{
+  content:'';position:fixed;inset:0;z-index:9999;pointer-events:none;
+  opacity:.035;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat:repeat;background-size:200px 200px;
+}
+/* header */
+.site-header{
+  position:sticky;top:0;z-index:100;
+  background:rgba(12,12,15,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  padding:0 2rem;height:60px;display:flex;align-items:center;justify-content:space-between;
+}
+.logo{font-family:var(--font-mono);font-weight:600;font-size:.95rem;color:var(--text);letter-spacing:-.02em}
+.logo span{color:var(--text3);font-weight:400}
+.header-stats{font-family:var(--font-mono);font-size:.75rem;color:var(--text3);display:flex;gap:1.25rem}
+.header-stats b{color:var(--text2);font-weight:500}
+/* filters */
+.filter-bar{
+  padding:1.25rem 2rem;display:flex;flex-wrap:wrap;gap:.5rem;
+  border-bottom:1px solid var(--border);background:var(--bg);
+  position:sticky;top:60px;z-index:99;
+}
+.filter-btn{
+  font-family:var(--font-mono);font-size:.7rem;font-weight:500;
+  padding:.4rem .75rem;border-radius:999px;border:1px solid var(--border);
+  background:var(--surface);color:var(--text2);cursor:pointer;
+  transition:all .2s ease;white-space:nowrap;
+}
+.filter-btn:hover{border-color:var(--text3);color:var(--text)}
+.filter-btn.active{background:var(--text);color:var(--bg);border-color:var(--text)}
+.filter-btn .count{
+  display:inline-block;margin-left:.35rem;opacity:.5;
+}
+/* grid */
+.gallery{
+  padding:2rem;
+  display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;
+  max-width:1400px;margin:0 auto;
+}
+/* card */
+.card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  overflow:hidden;cursor:pointer;
+  opacity:0;transform:translateY(20px);
+  animation:fadeUp .5s ease forwards;
+  transition:border-color .25s ease,transform .25s ease,box-shadow .25s ease;
+}
+.card:hover{
+  border-color:var(--text3);transform:translateY(-3px);
+  box-shadow:0 12px 40px rgba(0,0,0,.35);
+}
+.card.hidden{display:none}
+@keyframes fadeUp{to{opacity:1;transform:translateY(0)}}
+.card-thumb{
+  width:100%;aspect-ratio:16/10;overflow:hidden;position:relative;
+  background:var(--surface2);
+}
+.card-thumb img{
+  width:100%;height:100%;object-fit:cover;object-position:top;
+  display:block;transition:transform .4s ease;
+}
+.card:hover .card-thumb img{transform:scale(1.03)}
+.card-body{padding:.85rem 1rem 1rem}
+.card-tag{
+  font-family:var(--font-mono);font-size:.6rem;font-weight:600;
+  display:inline-block;padding:.2rem .55rem;border-radius:999px;
+  text-transform:uppercase;letter-spacing:.04em;line-height:1;
+  margin-bottom:.5rem;
+}
+.card-prompt{
+  font-size:.82rem;color:var(--text2);line-height:1.45;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.card-id{
+  font-family:var(--font-mono);font-size:.65rem;color:var(--text3);
+  margin-top:.45rem;
+}
+/* modal */
+.modal-overlay{
+  position:fixed;inset:0;z-index:1000;
+  background:rgba(0,0,0,.88);backdrop-filter:blur(4px);
+  display:none;flex-direction:column;
+  opacity:0;transition:opacity .25s ease;
+}
+.modal-overlay.open{display:flex;opacity:1}
+.modal-topbar{
+  height:50px;min-height:50px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 1rem 0 1.25rem;background:var(--surface);border-bottom:1px solid var(--border);
+}
+.modal-left{display:flex;align-items:center;gap:.75rem}
+.modal-close{
+  width:32px;height:32px;border-radius:var(--radius-sm);border:1px solid var(--border);
+  background:var(--surface2);color:var(--text);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;transition:background .2s;
+}
+.modal-close:hover{background:var(--border)}
+.modal-tag{
+  font-family:var(--font-mono);font-size:.6rem;font-weight:600;
+  padding:.2rem .55rem;border-radius:999px;text-transform:uppercase;letter-spacing:.04em;
+}
+.modal-prompt{font-size:.78rem;color:var(--text2);max-width:600px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.modal-right{display:flex;align-items:center;gap:.5rem}
+.modal-newtab{
+  font-family:var(--font-mono);font-size:.7rem;font-weight:500;
+  color:var(--accent);text-decoration:none;padding:.35rem .7rem;
+  border:1px solid var(--border);border-radius:var(--radius-sm);
+  transition:background .2s,border-color .2s;display:flex;align-items:center;gap:.35rem;
+}
+.modal-newtab:hover{background:var(--surface2);border-color:var(--text3)}
+.modal-newtab svg{width:14px;height:14px}
+.modal-iframe-wrap{flex:1;overflow:hidden;background:#fff}
+.modal-iframe-wrap iframe{width:100%;height:100%;border:none;display:block}
+/* responsive */
+@media(max-width:1024px){
+  .gallery{grid-template-columns:repeat(2,1fr)}
+  .modal-prompt{display:none}
+}
+@media(max-width:640px){
+  .gallery{grid-template-columns:1fr;padding:1rem}
+  .site-header{padding:0 1rem}
+  .filter-bar{padding:1rem;gap:.4rem}
+  .header-stats{gap:.75rem}
+  .modal-topbar{padding:0 .75rem}
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo">gemini 3.1 pro <span>/ gallery</span></div>
+  <div class="header-stats">
+    <span><b>50</b> sites</span>
+    <span><b>10</b> categories</span>
+  </div>
+</header>
+
+<nav class="filter-bar" id="filterBar"></nav>
+
+<main class="gallery" id="gallery"></main>
+
+<div class="modal-overlay" id="modal">
+  <div class="modal-topbar">
+    <div class="modal-left">
+      <button class="modal-close" id="modalClose" aria-label="Close preview">&times;</button>
+      <span class="modal-tag" id="modalTag"></span>
+      <span class="modal-prompt" id="modalPrompt"></span>
+    </div>
+    <div class="modal-right">
+      <a class="modal-newtab" id="modalNewTab" href="#" target="_blank" rel="noopener">
+        Open in new tab
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      </a>
+    </div>
+  </div>
+  <div class="modal-iframe-wrap">
+    <iframe id="modalIframe" title="Website preview"></iframe>
+  </div>
+</div>
+
+<script>
+const ITEMS = [
+  {id:1, cat:"SaaS Landing Pages", slug:"saas_landing_pages", prompt:"AI image generator landing page — futuristic dark theme, glowing gradients"},
+  {id:2, cat:"SaaS Landing Pages", slug:"saas_landing_pages", prompt:"Project management tool — clean minimal white with blue accents"},
+  {id:3, cat:"SaaS Landing Pages", slug:"saas_landing_pages", prompt:"Developer API platform — terminal-inspired dark theme, green accents"},
+  {id:4, cat:"SaaS Landing Pages", slug:"saas_landing_pages", prompt:"Video conferencing app — purple-to-blue gradient, glassmorphism"},
+  {id:5, cat:"SaaS Landing Pages", slug:"saas_landing_pages", prompt:"Cybersecurity SaaS — dark matrix background, neon green highlights"},
+  {id:6, cat:"E-commerce & Marketplace", slug:"e_commerce_marketplace", prompt:"Premium headphone product page — Apple-inspired minimalist"},
+  {id:7, cat:"E-commerce & Marketplace", slug:"e_commerce_marketplace", prompt:"Fashion e-commerce homepage — editorial high-fashion aesthetic"},
+  {id:8, cat:"E-commerce & Marketplace", slug:"e_commerce_marketplace", prompt:"Food delivery marketplace — warm appetizing colors, playful"},
+  {id:9, cat:"E-commerce & Marketplace", slug:"e_commerce_marketplace", prompt:"UI template marketplace — gradient mesh backgrounds, card layout"},
+  {id:10, cat:"E-commerce & Marketplace", slug:"e_commerce_marketplace", prompt:"Online store checkout — clean trustworthy design, form validation"},
+  {id:11, cat:"Portfolio & Creative", slug:"portfolio_creative", prompt:"Photographer portfolio — full-bleed images, masonry gallery, lightbox"},
+  {id:12, cat:"Portfolio & Creative", slug:"portfolio_creative", prompt:"3D artist portfolio — dark cinematic, before/after slider"},
+  {id:13, cat:"Portfolio & Creative", slug:"portfolio_creative", prompt:"Developer portfolio — retro terminal CRT effect, green-on-black"},
+  {id:14, cat:"Portfolio & Creative", slug:"portfolio_creative", prompt:"Architecture firm — brutalist design, bold typography, parallax"},
+  {id:15, cat:"Portfolio & Creative", slug:"portfolio_creative", prompt:"Music artist landing — neon colors, audio player, tour dates"},
+  {id:16, cat:"Dashboard & Admin", slug:"dashboard_admin", prompt:"Analytics dashboard — dark theme, KPI cards, charts, activity table"},
+  {id:17, cat:"Dashboard & Admin", slug:"dashboard_admin", prompt:"CRM dashboard — light theme, kanban board, contact table"},
+  {id:18, cat:"Dashboard & Admin", slug:"dashboard_admin", prompt:"Server monitoring — dark ops-center, status indicators, gauges"},
+  {id:19, cat:"Dashboard & Admin", slug:"dashboard_admin", prompt:"User management admin — data tables, role badges, modal form"},
+  {id:20, cat:"Dashboard & Admin", slug:"dashboard_admin", prompt:"Financial overview — navy and gold, transaction table, donut chart"},
+  {id:21, cat:"Content & Media", slug:"content_media", prompt:"Tech blog homepage — Medium-inspired, clean reading experience"},
+  {id:22, cat:"Content & Media", slug:"content_media", prompt:"Podcast landing page — bold colorful, episode player, wave patterns"},
+  {id:23, cat:"Content & Media", slug:"content_media", prompt:"News aggregator — newspaper layout, multi-column, dark mode toggle"},
+  {id:24, cat:"Content & Media", slug:"content_media", prompt:"Recipe sharing page — warm cozy aesthetic, ingredients checklist"},
+  {id:25, cat:"Content & Media", slug:"content_media", prompt:"Online learning course — progress indicators, curriculum accordion"},
+  {id:26, cat:"Interactive & Animation", slug:"interactive_animation", prompt:"Weather app — glassmorphism, animated weather icons, forecast cards"},
+  {id:27, cat:"Interactive & Animation", slug:"interactive_animation", prompt:"Space theme landing — star field animation, parallax, scroll reveals"},
+  {id:28, cat:"Interactive & Animation", slug:"interactive_animation", prompt:"Interactive periodic table — color-coded elements, detail popups"},
+  {id:29, cat:"Interactive & Animation", slug:"interactive_animation", prompt:"Pomodoro timer — zen-like, circular SVG countdown, session counter"},
+  {id:30, cat:"Interactive & Animation", slug:"interactive_animation", prompt:"Color palette generator — random palettes, copy hex, lock colors"},
+  {id:31, cat:"Forms & Multi-step UI", slug:"forms_multi_step_ui", prompt:"Multi-step registration wizard — progress stepper, validation"},
+  {id:32, cat:"Forms & Multi-step UI", slug:"forms_multi_step_ui", prompt:"Survey form — conditional logic, multiple question types"},
+  {id:33, cat:"Forms & Multi-step UI", slug:"forms_multi_step_ui", prompt:"Job application form — repeatable fields, drag-drop upload"},
+  {id:34, cat:"Forms & Multi-step UI", slug:"forms_multi_step_ui", prompt:"Hotel booking reservation — date picker, room cards, summary"},
+  {id:35, cat:"Forms & Multi-step UI", slug:"forms_multi_step_ui", prompt:"Settings preferences — toggles, theme switcher, save/discard"},
+  {id:36, cat:"Data Visualization", slug:"data_visualization", prompt:"Statistics dashboard — large numbers, SVG charts, sortable table"},
+  {id:37, cat:"Data Visualization", slug:"data_visualization", prompt:"Personal finance tracker — budget bars, pie chart, transactions"},
+  {id:38, cat:"Data Visualization", slug:"data_visualization", prompt:"GitHub contribution heatmap — 52-week grid, tooltips, streaks"},
+  {id:39, cat:"Data Visualization", slug:"data_visualization", prompt:"Stock ticker dashboard — Bloomberg-style, sparklines, live updates"},
+  {id:40, cat:"Data Visualization", slug:"data_visualization", prompt:"Gantt chart timeline — task bars, milestones, today marker"},
+  {id:41, cat:"Mobile-first & Responsive", slug:"mobile_first_responsive", prompt:"Mobile banking app — iOS-inspired, bottom tabs, card carousel"},
+  {id:42, cat:"Mobile-first & Responsive", slug:"mobile_first_responsive", prompt:"Social media profile — Instagram-inspired, photo grid, follow toggle"},
+  {id:43, cat:"Mobile-first & Responsive", slug:"mobile_first_responsive", prompt:"Messaging chat interface — chat bubbles, typing indicator"},
+  {id:44, cat:"Mobile-first & Responsive", slug:"mobile_first_responsive", prompt:"Fitness workout tracker — dark energetic, progress ring, timer"},
+  {id:45, cat:"Mobile-first & Responsive", slug:"mobile_first_responsive", prompt:"Restaurant menu — sticky category tabs, dietary icons, cart bar"},
+  {id:46, cat:"Advanced Layout & Edge Cases", slug:"advanced_layout_edge_cases", prompt:"Magazine-style layout — CSS Grid, pull quotes, drop caps"},
+  {id:47, cat:"Advanced Layout & Edge Cases", slug:"advanced_layout_edge_cases", prompt:"Real estate listing — image carousel, mortgage calculator"},
+  {id:48, cat:"Advanced Layout & Edge Cases", slug:"advanced_layout_edge_cases", prompt:"Documentation page — collapsible sidebar, code blocks, TOC"},
+  {id:49, cat:"Advanced Layout & Edge Cases", slug:"advanced_layout_edge_cases", prompt:"Event conference — countdown timer, speaker cards, schedule"},
+  {id:50, cat:"Advanced Layout & Edge Cases", slug:"advanced_layout_edge_cases", prompt:"Kanban board — drag-and-drop columns, task cards, labels"},
+];
+
+const CAT_COLORS = {
+  "SaaS Landing Pages":"#7dd3fc",
+  "E-commerce & Marketplace":"#fca5a5",
+  "Portfolio & Creative":"#d9f99d",
+  "Dashboard & Admin":"#fdba74",
+  "Content & Media":"#c4b5fd",
+  "Interactive & Animation":"#67e8f9",
+  "Forms & Multi-step UI":"#fda4af",
+  "Data Visualization":"#86efac",
+  "Mobile-first & Responsive":"#fcd34d",
+  "Advanced Layout & Edge Cases":"#f0abfc",
+};
+
+const pad = n => String(n).padStart(2,'0');
+const screenshotPath = item => `assets/screenshots/${pad(item.id)}_${item.slug}.png`;
+const htmlPath = item => `assets/html/${pad(item.id)}_${item.slug}.html`;
+
+// --- Build filter bar ---
+const filterBar = document.getElementById('filterBar');
+const cats = [...new Set(ITEMS.map(i => i.cat))];
+const catCounts = {};
+cats.forEach(c => { catCounts[c] = ITEMS.filter(i => i.cat === c).length; });
+
+function makeFilterBtn(label, cat, count) {
+  const btn = document.createElement('button');
+  btn.className = 'filter-btn';
+  btn.dataset.cat = cat;
+  btn.innerHTML = `${label}<span class="count">${count}</span>`;
+  if (cat === 'all') btn.classList.add('active');
+  btn.addEventListener('click', () => filterBy(cat, btn));
+  return btn;
+}
+
+filterBar.appendChild(makeFilterBtn('All', 'all', ITEMS.length));
+cats.forEach(c => filterBar.appendChild(makeFilterBtn(c, c, catCounts[c])));
+
+let activeCat = 'all';
+function filterBy(cat, btn) {
+  activeCat = cat;
+  filterBar.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  let visibleIdx = 0;
+  document.querySelectorAll('.card').forEach(card => {
+    const match = cat === 'all' || card.dataset.cat === cat;
+    card.classList.toggle('hidden', !match);
+    if (match) {
+      card.style.animationDelay = `${visibleIdx * 0.04}s`;
+      card.style.animation = 'none';
+      card.offsetHeight; // reflow
+      card.style.animation = '';
+      visibleIdx++;
+    }
+  });
+}
+
+// --- Build gallery cards ---
+const gallery = document.getElementById('gallery');
+ITEMS.forEach((item, idx) => {
+  const card = document.createElement('article');
+  card.className = 'card';
+  card.dataset.cat = item.cat;
+  card.dataset.id = item.id;
+  card.style.animationDelay = `${idx * 0.04}s`;
+
+  const color = CAT_COLORS[item.cat] || '#888';
+  const tagBg = color + '18';
+
+  card.innerHTML = `
+    <div class="card-thumb">
+      <img src="${screenshotPath(item)}" alt="Screenshot of ${item.prompt}" loading="lazy">
+    </div>
+    <div class="card-body">
+      <span class="card-tag" style="background:${tagBg};color:${color}">${item.cat}</span>
+      <p class="card-prompt">${item.prompt}</p>
+      <p class="card-id">#${pad(item.id)}</p>
+    </div>
+  `;
+  card.addEventListener('click', () => openModal(item));
+  gallery.appendChild(card);
+});
+
+// --- Modal ---
+const modal = document.getElementById('modal');
+const modalIframe = document.getElementById('modalIframe');
+const modalTag = document.getElementById('modalTag');
+const modalPrompt = document.getElementById('modalPrompt');
+const modalNewTab = document.getElementById('modalNewTab');
+const modalClose = document.getElementById('modalClose');
+
+function openModal(item) {
+  const color = CAT_COLORS[item.cat] || '#888';
+  modalTag.textContent = item.cat;
+  modalTag.style.background = color + '18';
+  modalTag.style.color = color;
+  modalPrompt.textContent = item.prompt;
+  const href = htmlPath(item);
+  modalNewTab.href = href;
+  modalIframe.src = href;
+  modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  modal.classList.remove('open');
+  modalIframe.src = '';
+  document.body.style.overflow = '';
+}
+
+modalClose.addEventListener('click', closeModal);
+modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) closeModal(); });
+</script>
+</body>
+</html>

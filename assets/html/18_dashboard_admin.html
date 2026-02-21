@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ops-Center Dashboard</title>
+    <style>
+        :root {
+            --bg-dark: #0a0a0c;
+            --panel-bg: #15161a;
+            --text-main: #e0e0e0;
+            --text-muted: #888;
+            --accent-green: #00ff66;
+            --accent-red: #ff3344;
+            --accent-blue: #00e5ff;
+            --border-color: #2a2b30;
+            --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            --font-mono: 'Courier New', Courier, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: var(--font-main);
+            padding: 20px;
+            display: grid;
+            grid-template-rows: auto 1fr auto;
+            gap: 20px;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* --- Overview Cards --- */
+        .overview-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .card {
+            background-color: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        .card-title {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .card-value {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .card-value.green { color: var(--accent-green); }
+        .card-value.red { color: var(--accent-red); }
+        .card-value.blue { color: var(--accent-blue); }
+
+        /* --- Main Grid Layout --- */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 300px;
+            gap: 20px;
+            min-height: 0;
+        }
+
+        .panel {
+            background-color: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            background-color: #1a1b20;
+            padding: 10px 15px;
+            border-bottom: 1px solid var(--border-color);
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-content {
+            padding: 15px;
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+
+        /* --- Server Grid --- */
+        .server-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .server-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background-color: #1a1b20;
+            border-radius: 5px;
+            border-left: 3px solid var(--accent-green);
+        }
+
+        .server-item.offline {
+            border-left-color: var(--accent-red);
+        }
+
+        .server-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: var(--accent-green);
+            box-shadow: 0 0 8px var(--accent-green);
+        }
+
+        .offline .status-dot {
+            background-color: var(--accent-red);
+            box-shadow: 0 0 8px var(--accent-red);
+            animation: pulse 1s infinite;
+        }
+
+        .server-name { font-weight: bold; }
+        .server-uptime { font-size: 0.85rem; color: var(--text-muted); }
+
+        /* --- Gauges --- */
+        .gauge-container {
+            margin-bottom: 25px;
+        }
+
+        .gauge-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+        }
+
+        .progress-bar-bg {
+            background-color: #2a2b30;
+            height: 12px;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background-color: var(--accent-blue);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .progress-bar-fill.warn { background-color: orange; }
+        .progress-bar-fill.danger { background-color: var(--accent-red); }
+
+        /* --- Alerts Panel --- */
+        .alert-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .alert-item {
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 0.85rem;
+            background-color: rgba(255, 51, 68, 0.1);
+            border: 1px solid rgba(255, 51, 68, 0.3);
+            border-left: 3px solid var(--accent-red);
+        }
+
+        .alert-time {
+            font-size: 0.75rem;
+            color: var(--accent-red);
+            margin-bottom: 4px;
+        }
+
+        /* --- Log Viewer --- */
+        .log-panel {
+            height: 250px;
+        }
+
+        .log-window {
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            line-height: 1.5;
+            color: #ccc;
+            height: 100%;
+            overflow-y: auto;
+            background-color: #0d0d10;
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        .log-entry { margin-bottom: 4px; }
+        .log-entry.info { color: #88c0d0; }
+        .log-entry.warn { color: #ebcb8b; }
+        .log-entry.error { color: #bf616a; }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.4; }
+            100% { opacity: 1; }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-dark); }
+        ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #4a4b50; }
+    </style>
+</head>
+<body>
+
+    <!-- Top Overview Cards -->
+    <div class="overview-container">
+        <div class="card">
+            <div class="card-title">System Health</div>
+            <div class="card-value green" id="health-score">98.5%</div>
+        </div>
+        <div class="card">
+            <div class="card-title">Active Nodes</div>
+            <div class="card-value blue">142 / 145</div>
+        </div>
+        <div class="card">
+            <div class="card-title">Network Traffic</div>
+            <div class="card-value" id="net-traffic">845 Mbps</div>
+        </div>
+        <div class="card">
+            <div class="card-title">Critical Alerts</div>
+            <div class="card-value red" id="critical-alerts">3</div>
+        </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="main-grid">
+        
+        <!-- Server Status Grid -->
+        <div class="panel">
+            <div class="panel-header">
+                <span>Server Status</span>
+                <span style="font-size: 0.75rem; color: var(--accent-green);">Live</span>
+            </div>
+            <div class="panel-content">
+                <div class="server-list">
+                    <div class="server-item">
+                        <div class="server-info">
+                            <div class="status-dot"></div>
+                            <div>
+                                <div class="server-name">DB-PRIMARY-01</div>
+                                <div class="server-uptime">Uptime: 99.99%</div>
+                            </div>
+                        </div>
+                        <div class="server-load">Load: <span id="load-db">12%</span></div>
+                    </div>
+                    <div class="server-item">
+                        <div class="server-info">
+                            <div class="status-dot"></div>
+                            <div>
+                                <div class="server-name">API-GATEWAY-01</div>
+                                <div class="server-uptime">Uptime: 99.95%</div>
+                            </div>
+                        </div>
+                        <div class="server-load">Load: <span id="load-api">45%</span></div>
+                    </div>
+                    <div class="server-item offline">
+                        <div class="server-info">
+                            <div class="status-dot"></div>
+                            <div>
+                                <div class="server-name">CACHE-NODE-03</div>
+                                <div class="server-uptime" style="color: var(--accent-red)">OFFLINE</div>
+                            </div>
+                        </div>
+                        <div class="server-load" style="color: var(--accent-red)">N/A</div>
+                    </div>
+                    <div class="server-item">
+                        <div class="server-info">
+                            <div class="status-dot"></div>
+                            <div>
+                                <div class="server-name">WORKER-CLUSTER-A</div>
+                                <div class="server-uptime">Uptime: 99.90%</div>
+                            </div>
+                        </div>
+                        <div class="server-load">Load: <span id="load-worker">88%</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Resource Gauges -->
+        <div class="panel">
+            <div class="panel-header">Resource Utilization</div>
+            <div class="panel-content">
+                <div class="gauge-container">
+                    <div class="gauge-header">
+                        <span>Cluster CPU Average</span>
+                        <span id="cpu-val">45%</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" id="cpu-bar" style="width: 45%;"></div>
+                    </div>
+                </div>
+                
+                <div class="gauge-container">
+                    <div class="gauge-header">
+                        <span>Memory Usage (Total)</span>
+                        <span id="mem-val">72%</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" id="mem-bar" style="width: 72%;"></div>
+                    </div>
+                </div>
+
+                <div class="gauge-container">
+                    <div class="gauge-header">
+                        <span>Storage I/O Operations</span>
+                        <span id="io-val">28%</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" id="io-bar" style="width: 28%; background-color: #b48ead;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alerts Panel -->
+        <div class="panel">
+            <div class="panel-header" style="color: var(--accent-red);">Active Alerts</div>
+            <div class="panel-content">
+                <div class="alert-list">
+                    <div class="alert-item">
+                        <div class="alert-time">10:42:01 UTC</div>
+                        <div class="alert-msg">CACHE-NODE-03 stopped responding to heartbeat.</div>
+                    </div>
+                    <div class="alert-item">
+                        <div class="alert-time">10:35:12 UTC</div>
+                        <div class="alert-msg">High CPU utilization on WORKER-CLUSTER-A (>85%).</div>
+                    </div>
+                    <div class="alert-item" style="border-left-color: orange; background-color: rgba(255,165,0,0.1); border-color: rgba(255,165,0,0.3);">
+                        <div class="alert-time" style="color: orange;">10:15:00 UTC</div>
+                        <div class="alert-msg" style="color: #ddd;">Disk space running low on DB-BACKUP-VOL.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Real-time Log Viewer -->
+    <div class="panel log-panel">
+        <div class="panel-header">
+            <span>Terminal / Live Syslogs</span>
+            <span style="font-size: 0.7rem;">Auto-scroll: ON</span>
+        </div>
+        <div class="panel-content" style="padding: 0;">
+            <div class="log-window" id="log-window">
+                <div class="log-entry info">[10:40:00] INFO: System initialized. Auth service listening on port 8080.</div>
+                <div class="log-entry info">[10:40:05] INFO: Worker thread 14 spawned successfully.</div>
+                <div class="log-entry warn">[10:41:10] WARN: Database query latency spiked to 450ms.</div>
+                <div class="log-entry error">[10:42:01] ERROR: Connection refused to 10.0.4.15 (CACHE-NODE-03). Retrying...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Utility to generate random numbers
+        function getRandomInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        // Update Gauges
+        function updateGauges() {
+            // CPU
+            let cpu = getRandomInt(30, 95);
+            let cpuBar = document.getElementById('cpu-bar');
+            cpuBar.style.width = cpu + '%';
+            document.getElementById('cpu-val').innerText = cpu + '%';
+            cpuBar.className = 'progress-bar-fill' + (cpu > 85 ? ' danger' : (cpu > 65 ? ' warn' : ''));
+
+            // Mem
+            let mem = getRandomInt(60, 90);
+            let memBar = document.getElementById('mem-bar');
+            memBar.style.width = mem + '%';
+            document.getElementById('mem-val').innerText = mem + '%';
+            memBar.className = 'progress-bar-fill' + (mem > 85 ? ' danger' : (mem > 75 ? ' warn' : ''));
+
+            // Random server loads
+            document.getElementById('load-db').innerText = getRandomInt(10, 40) + '%';
+            document.getElementById('load-api').innerText = getRandomInt(30, 70) + '%';
+            document.getElementById('load-worker').innerText = getRandomInt(75, 98) + '%';
+            
+            // Network Traffic
+            document.getElementById('net-traffic').innerText = getRandomInt(600, 1200) + ' Mbps';
+        }
+
+        setInterval(updateGauges, 2500);
+
+        // Add Logs Dynamically
+        const logWindow = document.getElementById('log-window');
+        const logMessages = [
+            { type: 'info', msg: 'Garbage collection completed in 45ms.' },
+            { type: 'info', msg: 'New client connection established from 192.168.1.104.' },
+            { type: 'warn', msg: 'Rate limit threshold approaching for API key ending in 4F9C.' },
+            { type: 'info', msg: 'Syncing replica DB-REPLICA-02... Done.' },
+            { type: 'error', msg: 'Failed to write to stream: Broken pipe.' },
+            { type: 'info', msg: 'Health check OK for Service Mesh.' }
+        ];
+
+        function addLog() {
+            const now = new Date();
+            const timeStr = now.toISOString().split('T')[1].split('.')[0];
+            const logDef = logMessages[getRandomInt(0, logMessages.length - 1)];
+            
+            const el = document.createElement('div');
+            el.className = 'log-entry ' + logDef.type;
+            el.innerText = `[${timeStr}] ${logDef.type.toUpperCase()}: ${logDef.msg}`;
+            
+            logWindow.appendChild(el);
+            logWindow.scrollTop = logWindow.scrollHeight;
+
+            // Keep only last 50 logs
+            if(logWindow.childElementCount > 50) {
+                logWindow.removeChild(logWindow.firstChild);
+            }
+        }
+
+        setInterval(addLog, 1800);
+    </script>
+</body>
+</html>

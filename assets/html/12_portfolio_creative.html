@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D Artist Portfolio</title>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Montserrat:wght@300;500;700&display=swap');
+
+    :root {
+        --bg-color: #050505;
+        --surface-color: #111111;
+        --metallic-gold: #c5a059;
+        --metallic-gold-dim: #8b6b32;
+        --metallic-silver: #a0a5aa;
+        --text-main: #f0f0f0;
+        --text-muted: #888888;
+        --cinematic-glow: 0 0 30px rgba(197, 160, 89, 0.15);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background-color: var(--bg-color);
+        color: var(--text-main);
+        font-family: 'Montserrat', sans-serif;
+        overflow-x: hidden;
+    }
+
+    /* Cinematic Vignette Overlay */
+    body::after {
+        content: '';
+        position: fixed;
+        top: 0; left: 0; width: 100vw; height: 100vh;
+        background: radial-gradient(circle at center, transparent 40%, rgba(0,0,0,0.8) 100%);
+        pointer-events: none;
+        z-index: 9999;
+    }
+
+    h1, h2, h3 {
+        font-family: 'Cinzel', serif;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+    }
+
+    /* Header / Hero */
+    header {
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        background: radial-gradient(circle at 50% 30%, #1a1814 0%, var(--bg-color) 70%);
+        position: relative;
+        border-bottom: 1px solid #222;
+    }
+
+    header h1 {
+        font-size: 4rem;
+        background: linear-gradient(to right, var(--metallic-gold), #fff, var(--metallic-gold));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-shadow: 0 0 20px rgba(197, 160, 89, 0.3);
+        margin-bottom: 10px;
+    }
+
+    header p {
+        font-size: 1.2rem;
+        color: var(--metallic-silver);
+        letter-spacing: 5px;
+        text-transform: uppercase;
+    }
+
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 80px 20px;
+    }
+
+    h2.section-title {
+        font-size: 2.5rem;
+        text-align: center;
+        margin-bottom: 50px;
+        color: var(--metallic-gold);
+        text-shadow: 0 0 10px rgba(197, 160, 89, 0.2);
+    }
+
+    h2.section-title::after {
+        content: '';
+        display: block;
+        width: 60px;
+        height: 2px;
+        background: var(--metallic-gold);
+        margin: 15px auto 0;
+        box-shadow: var(--cinematic-glow);
+    }
+
+    /* Video Reel */
+    .video-reel-wrapper {
+        position: relative;
+        padding-bottom: 56.25%; /* 16:9 */
+        height: 0;
+        background: #000;
+        border: 1px solid var(--metallic-gold-dim);
+        box-shadow: var(--cinematic-glow);
+        border-radius: 4px;
+        overflow: hidden;
+    }
+
+    .video-reel-wrapper iframe {
+        position: absolute;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        border: none;
+    }
+
+    /* Project Cards & Before/After Slider */
+    .projects-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 40px;
+    }
+
+    .project-card {
+        background: var(--surface-color);
+        border: 1px solid #222;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+        transition: transform 0.3s ease, border-color 0.3s ease;
+    }
+
+    .project-card:hover {
+        transform: translateY(-5px);
+        border-color: var(--metallic-gold-dim);
+        box-shadow: var(--cinematic-glow);
+    }
+
+    .ba-slider {
+        position: relative;
+        width: 100%;
+        height: 250px;
+        overflow: hidden;
+    }
+
+    .ba-slider img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        position: absolute;
+        top: 0; left: 0;
+    }
+
+    .ba-slider .img-after {
+        z-index: 1;
+    }
+
+    .ba-slider .img-before {
+        z-index: 2;
+        clip-path: inset(0 50% 0 0);
+    }
+
+    .ba-slider input[type=range] {
+        position: absolute;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        z-index: 3;
+        opacity: 0;
+        cursor: ew-resize;
+    }
+
+    .slider-handle {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        width: 2px;
+        height: 100%;
+        background: var(--metallic-gold);
+        z-index: 2;
+        pointer-events: none;
+        box-shadow: 0 0 10px #000;
+    }
+
+    .slider-handle::after {
+        content: '↔';
+        position: absolute;
+        top: 50%; left: 50%;
+        transform: translate(-50%, -50%);
+        width: 30px; height: 30px;
+        background: var(--bg-color);
+        border: 2px solid var(--metallic-gold);
+        border-radius: 50%;
+        color: var(--metallic-gold);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 14px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.8);
+    }
+
+    .project-info {
+        padding: 20px;
+    }
+
+    .project-info h3 {
+        color: var(--metallic-silver);
+        margin-bottom: 10px;
+    }
+
+    .project-info p {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        line-height: 1.5;
+    }
+
+    /* Skills Progress Bars */
+    .skills-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 30px;
+    }
+
+    .skill {
+        margin-bottom: 15px;
+    }
+
+    .skill-name {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 8px;
+        font-weight: 500;
+        color: var(--metallic-silver);
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 1px;
+    }
+
+    .skill-bar {
+        height: 6px;
+        background: #1a1a1a;
+        border-radius: 3px;
+        overflow: hidden;
+        border: 1px solid #222;
+    }
+
+    .skill-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--metallic-gold-dim), var(--metallic-gold));
+        width: 0;
+        transition: width 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        box-shadow: 0 0 10px rgba(197, 160, 89, 0.5);
+    }
+
+    /* Client Logo Grid */
+    .clients-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 20px;
+        align-items: center;
+        justify-items: center;
+    }
+
+    .client-logo {
+        width: 100%;
+        height: 100px;
+        background: var(--surface-color);
+        border: 1px solid #222;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: var(--text-muted);
+        font-family: 'Cinzel', serif;
+        font-size: 1.2rem;
+        letter-spacing: 1px;
+        transition: all 0.3s ease;
+        filter: grayscale(100%) opacity(0.6);
+    }
+
+    .client-logo:hover {
+        filter: grayscale(0%) opacity(1);
+        border-color: var(--metallic-silver);
+        color: var(--metallic-silver);
+        box-shadow: inset 0 0 20px rgba(255,255,255,0.05);
+    }
+
+    footer {
+        text-align: center;
+        padding: 40px;
+        background: var(--surface-color);
+        border-top: 1px solid #222;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+    }
+</style>
+</head>
+<body>
+
+    <header>
+        <h1>Aetherius</h1>
+        <p>Lead 3D Environment & Character Artist</p>
+    </header>
+
+    <!-- Video Reel Section -->
+    <section class="container" id="reel">
+        <h2 class="section-title">Showreel 2026</h2>
+        <div class="video-reel-wrapper">
+            <!-- Placeholder for actual showreel -->
+            <iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=0&controls=1&rel=0&showinfo=0&modestbranding=1" allowfullscreen></iframe>
+        </div>
+    </section>
+
+    <!-- Projects / Before & After -->
+    <section class="container" id="projects">
+        <h2 class="section-title">Selected Works</h2>
+        <div class="projects-grid">
+            
+            <div class="project-card">
+                <div class="ba-slider">
+                    <!-- Dummy images: Replace with actual renders -->
+                    <img src="https://images.unsplash.com/photo-1618331835717-801e976710b2?w=800&q=80" alt="After Compositing" class="img-after">
+                    <img src="https://images.unsplash.com/photo-1618331835717-801e976710b2?w=800&q=80&grayscale" alt="Raw Render / Wireframe" class="img-before">
+                    <div class="slider-handle"></div>
+                    <input type="range" min="0" max="100" value="50" class="slider-input">
+                </div>
+                <div class="project-info">
+                    <h3>Abyssal Citadel</h3>
+                    <p>Environment concept. Shows transition from base geometry & lighting to final cinematic compositing.</p>
+                </div>
+            </div>
+
+            <div class="project-card">
+                <div class="ba-slider">
+                    <img src="https://images.unsplash.com/photo-1542831371-29b0f74f9713?w=800&q=80" alt="After Compositing" class="img-after">
+                    <img src="https://images.unsplash.com/photo-1542831371-29b0f74f9713?w=800&q=80&grayscale" alt="Raw Render / Wireframe" class="img-before">
+                    <div class="slider-handle"></div>
+                    <input type="range" min="0" max="100" value="50" class="slider-input">
+                </div>
+                <div class="project-info">
+                    <h3>Cybernetic Samurai</h3>
+                    <p>Character sculpting and texturing. Raw ZBrush sculpt vs Final Unreal Engine 5 render.</p>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Skills Section -->
+    <section class="container" id="skills">
+        <h2 class="section-title">Technical Arsenal</h2>
+        <div class="skills-container">
+            <div class="skill">
+                <div class="skill-name"><span>Maya / Blender</span><span>95%</span></div>
+                <div class="skill-bar"><div class="skill-fill" data-width="95%"></div></div>
+            </div>
+            <div class="skill">
+                <div class="skill-name"><span>ZBrush</span><span>90%</span></div>
+                <div class="skill-bar"><div class="skill-fill" data-width="90%"></div></div>
+            </div>
+            <div class="skill">
+                <div class="skill-name"><span>Substance Painter / Designer</span><span>85%</span></div>
+                <div class="skill-bar"><div class="skill-fill" data-width="85%"></div></div>
+            </div>
+            <div class="skill">
+                <div class="skill-name"><span>Unreal Engine 5</span><span>80%</span></div>
+                <div class="skill-bar"><div class="skill-fill" data-width="80%"></div></div>
+            </div>
+            <div class="skill">
+                <div class="skill-name"><span>Nuke / Compositing</span><span>75%</span></div>
+                <div class="skill-bar"><div class="skill-fill" data-width="75%"></div></div>
+            </div>
+            <div class="skill">
+                <div class="skill-name"><span>Houdini (FX)</span><span>65%</span></div>
+                <div class="skill-bar"><div class="skill-fill" data-width="65%"></div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Client Logo Grid -->
+    <section class="container" id="clients">
+        <h2 class="section-title">Trusted By</h2>
+        <div class="clients-grid">
+            <div class="client-logo">UBISOFT</div>
+            <div class="client-logo">BLIZZARD</div>
+            <div class="client-logo">EA</div>
+            <div class="client-logo">RIOT GAMES</div>
+            <div class="client-logo">EPIC</div>
+            <div class="client-logo">NETFLIX</div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 Aetherius 3D Arts. All visuals crafted with passion.</p>
+    </footer>
+
+    <script>
+        // Before/After Slider Logic
+        const sliders = document.querySelectorAll('.ba-slider');
+        
+        sliders.forEach(slider => {
+            const input = slider.querySelector('.slider-input');
+            const beforeImg = slider.querySelector('.img-before');
+            const handle = slider.querySelector('.slider-handle');
+
+            input.addEventListener('input', (e) => {
+                const val = e.target.value;
+                beforeImg.style.clipPath = `inset(0 ${100 - val}% 0 0)`;
+                handle.style.left = `${val}%`;
+            });
+        });
+
+        // Skills Progress Bar Animation using Intersection Observer
+        const skillFills = document.querySelectorAll('.skill-fill');
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const el = entry.target;
+                    el.style.width = el.getAttribute('data-width');
+                    observer.unobserve(el);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        skillFills.forEach(fill => {
+            observer.observe(fill);
+        });
+    </script>
+</body>
+</html>

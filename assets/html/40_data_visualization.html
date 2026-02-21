@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Timeline Gantt Chart</title>
+<style>
+    :root {
+        --cell-width: 40px;
+        --row-height: 50px;
+        --border-color: #e2e8f0;
+        --bg-color: #f8fafc;
+        --sidebar-width: 250px;
+        --team-design: #8b5cf6;
+        --team-dev: #3b82f6;
+        --team-marketing: #ec4899;
+        --team-management: #10b981;
+    }
+
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+        background-color: #ffffff;
+        color: #334155;
+        overflow: hidden;
+    }
+
+    .header-controls {
+        padding: 15px 20px;
+        background: #ffffff;
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .header-controls h1 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #0f172a;
+    }
+
+    .legend {
+        display: flex;
+        gap: 15px;
+        font-size: 0.875rem;
+    }
+
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .legend-color {
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+    }
+
+    .gantt-container {
+        display: flex;
+        height: calc(100vh - 60px);
+        overflow-y: auto;
+        position: relative;
+    }
+
+    .sidebar {
+        width: var(--sidebar-width);
+        flex-shrink: 0;
+        background: #ffffff;
+        position: sticky;
+        left: 0;
+        z-index: 20;
+        border-right: 1px solid var(--border-color);
+        box-shadow: 2px 0 5px rgba(0,0,0,0.02);
+    }
+
+    .sidebar-header {
+        height: var(--row-height);
+        padding: 0 15px;
+        display: flex;
+        align-items: center;
+        font-weight: 600;
+        font-size: 0.875rem;
+        border-bottom: 1px solid var(--border-color);
+        position: sticky;
+        top: 0;
+        background: #ffffff;
+        z-index: 21;
+    }
+
+    .task-label {
+        height: var(--row-height);
+        padding: 0 15px;
+        display: flex;
+        align-items: center;
+        font-size: 0.875rem;
+        border-bottom: 1px solid var(--border-color);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .timeline-wrapper {
+        flex-grow: 1;
+        overflow-x: auto;
+        background: var(--bg-color);
+        position: relative;
+    }
+
+    .timeline-grid {
+        position: relative;
+        min-height: 100%;
+    }
+
+    .timeline-header {
+        display: flex;
+        height: var(--row-height);
+        border-bottom: 1px solid var(--border-color);
+        position: sticky;
+        top: 0;
+        background: var(--bg-color);
+        z-index: 10;
+    }
+
+    .date-cell {
+        min-width: var(--cell-width);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        border-right: 1px solid var(--border-color);
+        font-size: 0.75rem;
+        color: #64748b;
+    }
+
+    .date-cell .day {
+        font-weight: 600;
+        color: #334155;
+    }
+
+    .date-cell.weekend {
+        background-color: #f1f5f9;
+    }
+
+    .timeline-row {
+        height: var(--row-height);
+        border-bottom: 1px solid var(--border-color);
+        position: relative;
+        display: flex;
+    }
+
+    .grid-cell {
+        min-width: var(--cell-width);
+        border-right: 1px solid var(--border-color);
+        height: 100%;
+    }
+
+    .grid-cell.weekend {
+        background-color: #f1f5f9;
+    }
+
+    .task-bar {
+        position: absolute;
+        top: 10px;
+        height: 30px;
+        border-radius: 4px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        padding: 0 10px;
+        font-size: 0.75rem;
+        color: white;
+        font-weight: 500;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        transition: transform 0.1s, box-shadow 0.1s;
+        white-space: nowrap;
+        overflow: hidden;
+    }
+
+    .task-bar:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+    }
+
+    .milestone {
+        position: absolute;
+        top: 10px;
+        width: 30px;
+        height: 30px;
+        background: var(--team-management);
+        transform: translateX(-50%) rotate(45deg);
+        cursor: pointer;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        transition: transform 0.1s;
+    }
+
+    .milestone:hover {
+        transform: translateX(-50%) rotate(45deg) scale(1.1);
+    }
+
+    .today-marker {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background-color: #ef4444;
+        z-index: 5;
+        pointer-events: none;
+    }
+
+    .today-marker::before {
+        content: "Today";
+        position: absolute;
+        top: 0;
+        left: -20px;
+        background: #ef4444;
+        color: white;
+        font-size: 0.65rem;
+        padding: 2px 6px;
+        border-radius: 0 0 4px 4px;
+    }
+
+    /* Tooltip */
+    #tooltip {
+        position: fixed;
+        background: #1e293b;
+        color: white;
+        padding: 12px;
+        border-radius: 6px;
+        font-size: 0.8rem;
+        z-index: 1000;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.2s;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        width: 200px;
+    }
+
+    #tooltip h4 {
+        margin-bottom: 5px;
+        font-size: 0.9rem;
+        color: #f8fafc;
+    }
+
+    #tooltip p {
+        color: #cbd5e1;
+        margin-bottom: 3px;
+    }
+
+    #tooltip .team-badge {
+        display: inline-block;
+        padding: 2px 6px;
+        border-radius: 10px;
+        font-size: 0.7rem;
+        margin-top: 5px;
+        font-weight: 500;
+    }
+</style>
+</head>
+<body>
+
+<div class="header-controls">
+    <h1>Project Alpha Timeline</h1>
+    <div class="legend">
+        <div class="legend-item"><div class="legend-color" style="background: var(--team-management)"></div> Management</div>
+        <div class="legend-item"><div class="legend-color" style="background: var(--team-design)"></div> Design</div>
+        <div class="legend-item"><div class="legend-color" style="background: var(--team-dev)"></div> Development</div>
+        <div class="legend-item"><div class="legend-color" style="background: var(--team-marketing)"></div> Marketing</div>
+    </div>
+</div>
+
+<div class="gantt-container">
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">Task Name</div>
+        <!-- Task labels generated via JS -->
+    </div>
+    
+    <div class="timeline-wrapper" id="timeline-wrapper">
+        <div class="timeline-grid" id="timeline-grid">
+            <div class="timeline-header" id="timeline-header">
+                <!-- Date headers generated via JS -->
+            </div>
+            <!-- Timeline rows generated via JS -->
+            <div class="today-marker" id="today-marker"></div>
+        </div>
+    </div>
+</div>
+
+<div id="tooltip"></div>
+
+<script>
+    // Project Data
+    const tasks = [
+        { id: 1, name: "Project Kickoff", start: "2026-02-21", end: "2026-02-21", type: "milestone", team: "management", desc: "Initial planning and team alignment." },
+        { id: 2, name: "Market Research", start: "2026-02-22", end: "2026-02-26", type: "task", team: "marketing", desc: "Analyze competitor products and audience." },
+        { id: 3, name: "Wireframing", start: "2026-02-24", end: "2026-03-02", type: "task", team: "design", desc: "Low fidelity UI mockups." },
+        { id: 4, name: "Design Approval", start: "2026-03-04", end: "2026-03-04", type: "milestone", team: "management", desc: "Sign-off on initial designs." },
+        { id: 5, name: "Frontend Development", start: "2026-03-05", end: "2026-03-15", type: "task", team: "dev", desc: "Implement UI components and views." },
+        { id: 6, name: "Backend APIs", start: "2026-03-07", end: "2026-03-18", type: "task", team: "dev", desc: "Database schema and REST endpoints." },
+        { id: 7, name: "Integration Testing", start: "2026-03-19", end: "2026-03-24", type: "task", team: "dev", desc: "End-to-end system testing." },
+        { id: 8, name: "Marketing Campaign", start: "2026-03-20", end: "2026-03-28", type: "task", team: "marketing", desc: "Prepare launch materials and ads." },
+        { id: 9, name: "Product Launch", start: "2026-03-31", end: "2026-03-31", type: "milestone", team: "management", desc: "Official public release." }
+    ];
+
+    const teamColors = {
+        design: "var(--team-design)",
+        dev: "var(--team-dev)",
+        marketing: "var(--team-marketing)",
+        management: "var(--team-management)"
+    };
+
+    // Date calculations
+    const today = new Date("2026-02-21T00:00:00Z"); // Set to current context date
+    const startDate = new Date(today);
+    startDate.setDate(startDate.getDate() - 5); // Pad start
+    const endDate = new Date("2026-04-05T00:00:00Z"); // Pad end
+    
+    const dayMs = 1000 * 60 * 60 * 24;
+    const totalDays = Math.round((endDate - startDate) / dayMs);
+    const cellWidth = 40;
+
+    // DOM Elements
+    const sidebar = document.getElementById('sidebar');
+    const timelineHeader = document.getElementById('timeline-header');
+    const timelineGrid = document.getElementById('timeline-grid');
+    const todayMarker = document.getElementById('today-marker');
+    const tooltip = document.getElementById('tooltip');
+    
+    // Formatting
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+    function isWeekend(date) {
+        return date.getUTCDay() === 0 || date.getUTCDay() === 6;
+    }
+
+    function renderGantt() {
+        // Render Header Dates
+        let currentHeaderDate = new Date(startDate);
+        for (let i = 0; i <= totalDays; i++) {
+            const cell = document.createElement('div');
+            cell.className = `date-cell ${isWeekend(currentHeaderDate) ? 'weekend' : ''}`;
+            
+            const monthStr = months[currentHeaderDate.getUTCMonth()];
+            const dayNum = currentHeaderDate.getUTCDate();
+            
+            cell.innerHTML = `<span>${monthStr}</span><span class="day">${dayNum}</span>`;
+            timelineHeader.appendChild(cell);
+            
+            currentHeaderDate.setDate(currentHeaderDate.getDate() + 1);
+        }
+
+        // Set Today Marker
+        const todayOffsetDays = Math.round((today - startDate) / dayMs);
+        todayMarker.style.left = `${todayOffsetDays * cellWidth + (cellWidth / 2)}px`;
+
+        // Render Tasks
+        tasks.forEach(task => {
+            // Sidebar Task Name
+            const label = document.createElement('div');
+            label.className = 'task-label';
+            label.textContent = task.name;
+            sidebar.appendChild(label);
+
+            // Timeline Row
+            const row = document.createElement('div');
+            row.className = 'timeline-row';
+
+            // Background Grid Cells for Row
+            let rowDate = new Date(startDate);
+            for (let i = 0; i <= totalDays; i++) {
+                const gridCell = document.createElement('div');
+                gridCell.className = `grid-cell ${isWeekend(rowDate) ? 'weekend' : ''}`;
+                row.appendChild(gridCell);
+                rowDate.setDate(rowDate.getDate() + 1);
+            }
+
+            // Task Element
+            const tStart = new Date(task.start);
+            const tEnd = new Date(task.end);
+            const startOffset = Math.round((tStart - startDate) / dayMs);
+            const duration = Math.round((tEnd - tStart) / dayMs) + 1;
+
+            const element = document.createElement('div');
+            
+            if (task.type === 'milestone') {
+                element.className = 'milestone';
+                element.style.left = `${startOffset * cellWidth + (cellWidth / 2)}px`;
+                element.style.backgroundColor = teamColors[task.team];
+            } else {
+                element.className = 'task-bar';
+                element.style.left = `${startOffset * cellWidth}px`;
+                element.style.width = `${duration * cellWidth}px`;
+                element.style.backgroundColor = teamColors[task.team];
+                element.textContent = task.name;
+            }
+
+            // Tooltip Events
+            element.addEventListener('mouseenter', (e) => {
+                const rect = element.getBoundingClientRect();
+                tooltip.style.opacity = '1';
+                tooltip.style.left = `${e.clientX + 15}px`;
+                tooltip.style.top = `${e.clientY + 15}px`;
+                
+                tooltip.innerHTML = `
+                    <h4>${task.name}</h4>
+                    <p>Start: ${task.start}</p>
+                    <p>${task.type === 'task' ? 'End: ' + task.end : 'Milestone'}</p>
+                    <p style="margin-top:8px; font-size:0.75rem;">${task.desc}</p>
+                    <span class="team-badge" style="background:${teamColors[task.team]}; color:white;">
+                        ${task.team.charAt(0).toUpperCase() + task.team.slice(1)}
+                    </span>
+                `;
+            });
+
+            element.addEventListener('mousemove', (e) => {
+                tooltip.style.left = `${e.clientX + 15}px`;
+                tooltip.style.top = `${e.clientY + 15}px`;
+            });
+
+            element.addEventListener('mouseleave', () => {
+                tooltip.style.opacity = '0';
+            });
+
+            row.appendChild(element);
+            timelineGrid.appendChild(row);
+        });
+
+        // Set Grid Width
+        timelineGrid.style.width = `${(totalDays + 1) * cellWidth}px`;
+    }
+
+    // Scroll sync logic if required, though native scrolling handles most.
+    // Set initial scroll to today
+    window.onload = () => {
+        renderGantt();
+        const wrapper = document.getElementById('timeline-wrapper');
+        const todayOffsetDays = Math.round((today - startDate) / dayMs);
+        wrapper.scrollLeft = (todayOffsetDays * cellWidth) - (wrapper.clientWidth / 2);
+    };
+</script>
+
+</body>
+</html>

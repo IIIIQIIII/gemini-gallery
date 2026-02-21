@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Daily Aggregator</title>
+    <style>
+        :root {
+            --bg-color: #fdfbf7;
+            --text-color: #111;
+            --border-color: #333;
+            --header-font: 'Georgia', serif;
+            --body-font: 'Times New Roman', Times, serif;
+            --sans-font: 'Arial', sans-serif;
+            --ticker-bg: #800000;
+            --ticker-text: #fff;
+            --link-hover: #555;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #1a1a1a;
+            --text-color: #f4f4f4;
+            --border-color: #777;
+            --ticker-bg: #cc0000;
+            --ticker-text: #fff;
+            --link-hover: #aaa;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--body-font);
+            line-height: 1.5;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        a:hover {
+            color: var(--link-hover);
+            text-decoration: underline;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 20px 0 10px;
+            border-bottom: 4px double var(--border-color);
+            margin-bottom: 10px;
+            position: relative;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: var(--sans-font);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+        }
+
+        h1.logo {
+            font-family: var(--header-font);
+            font-size: 4rem;
+            font-weight: normal;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin: 10px 0;
+        }
+
+        .theme-toggle {
+            background: none;
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 5px 10px;
+            cursor: pointer;
+            font-family: var(--sans-font);
+            font-size: 0.8rem;
+            border-radius: 3px;
+        }
+
+        /* Ticker */
+        .ticker-wrap {
+            width: 100%;
+            background-color: var(--ticker-bg);
+            color: var(--ticker-text);
+            padding: 8px 0;
+            overflow: hidden;
+            position: relative;
+            font-family: var(--sans-font);
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .ticker-heading {
+            position: absolute;
+            left: 0;
+            top: 0;
+            background: var(--ticker-bg);
+            padding: 8px 15px;
+            z-index: 2;
+            text-transform: uppercase;
+        }
+
+        .ticker {
+            display: inline-block;
+            white-space: nowrap;
+            padding-left: 100%;
+            animation: ticker-scroll 30s linear infinite;
+        }
+
+        .ticker-item {
+            display: inline-block;
+            padding: 0 2rem;
+        }
+
+        @keyframes ticker-scroll {
+            0% { transform: translate3d(0, 0, 0); }
+            100% { transform: translate3d(-100%, 0, 0); }
+        }
+
+        /* Layout Grid */
+        .news-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            gap: 20px;
+        }
+
+        .col {
+            padding: 0 10px;
+        }
+
+        .col-left, .col-right {
+            border-left: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+        }
+
+        .col-left { border-left: none; }
+        .col-right { border-right: none; }
+
+        /* Articles */
+        .section-title {
+            font-family: var(--sans-font);
+            font-size: 1rem;
+            text-transform: uppercase;
+            border-bottom: 2px solid var(--border-color);
+            margin-bottom: 15px;
+            padding-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .article {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        .article:last-child {
+            border-bottom: none;
+        }
+
+        .article-title {
+            font-family: var(--header-font);
+            font-size: 1.3rem;
+            margin-bottom: 5px;
+            line-height: 1.2;
+        }
+
+        .article-excerpt {
+            font-size: 0.95rem;
+            color: #555;
+        }
+
+        [data-theme="dark"] .article-excerpt { color: #bbb; }
+
+        /* Main Headline */
+        .main-headline {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 20px;
+        }
+
+        .main-headline img {
+            width: 100%;
+            height: auto;
+            filter: grayscale(100%) contrast(1.2);
+            margin-bottom: 15px;
+        }
+
+        [data-theme="dark"] .main-headline img {
+            filter: grayscale(100%) contrast(1.2) brightness(0.8);
+        }
+
+        .main-title {
+            font-family: var(--header-font);
+            font-size: 2.8rem;
+            line-height: 1.1;
+            margin-bottom: 10px;
+        }
+
+        .main-excerpt {
+            font-size: 1.1rem;
+            max-width: 80%;
+            margin: 0 auto;
+        }
+
+        /* Trending List */
+        .trending-list {
+            list-style-type: decimal;
+            padding-left: 20px;
+        }
+
+        .trending-list li {
+            margin-bottom: 15px;
+            font-family: var(--header-font);
+            font-size: 1.1rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .news-grid {
+                grid-template-columns: 1fr;
+            }
+            .col {
+                border: none !important;
+                border-bottom: 2px solid var(--border-color) !important;
+                padding-bottom: 20px;
+                margin-bottom: 20px;
+            }
+            .main-title { font-size: 2rem; }
+            h1.logo { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="header-top">
+            <span id="current-date">Saturday, February 21, 2026</span>
+            <span>Vol. CLXXII, No. 59,681</span>
+            <button class="theme-toggle" onclick="toggleTheme()">🌙 Dark Mode</button>
+        </div>
+        <h1 class="logo">The Daily Aggregator</h1>
+    </header>
+
+    <div class="ticker-wrap">
+        <div class="ticker-heading">BREAKING</div>
+        <div class="ticker">
+            <div class="ticker-item">🚨 Global Markets Surge Amid Unprecedented Tech Rally</div>
+            <div class="ticker-item">🚨 Historic Peace Accord Signed in Geneva</div>
+            <div class="ticker-item">🚨 New Quantum Processor Exceeds Expected Speeds by 400%</div>
+            <div class="ticker-item">🚨 Championship Finals Set for This Sunday Evening</div>
+        </div>
+    </div>
+
+    <main class="news-grid">
+        <!-- Left Column -->
+        <aside class="col col-left">
+            <h2 class="section-title">Technology</h2>
+            
+            <article class="article">
+                <h3 class="article-title"><a href="#">AI Regulation Bill Passes Senate with Bipartisan Support</a></h3>
+                <p class="article-excerpt">The landmark bill outlines new safety protocols for autonomous systems, setting a global precedent.</p>
+            </article>
+            
+            <article class="article">
+                <h3 class="article-title"><a href="#">Next-Gen Batteries Promise 1,000-Mile Range for EVs</a></h3>
+                <p class="article-excerpt">A breakthrough in solid-state battery technology could render range anxiety a thing of the past.</p>
+            </article>
+
+            <h2 class="section-title" style="margin-top: 30px;">Sports</h2>
+            
+            <article class="article">
+                <h3 class="article-title"><a href="#">Underdogs Claim Victory in Stunning Overtime Thriller</a></h3>
+                <p class="article-excerpt">A last-minute goal secured the championship in a game that will be remembered for decades.</p>
+            </article>
+        </aside>
+
+        <!-- Middle Column -->
+        <section class="col col-mid">
+            <article class="main-headline">
+                <img src="https://images.unsplash.com/photo-1444653614773-995cb1ef9efa?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Main News Image">
+                <h2 class="main-title"><a href="#">Global Summit Reaches Historic Climate Agreement</a></h2>
+                <p class="main-excerpt">In an unprecedented show of unity, world leaders have committed to accelerating the timeline for carbon neutrality, pledging trillions toward renewable infrastructure over the next decade.</p>
+            </article>
+
+            <h2 class="section-title">Business & Economy</h2>
+            
+            <div style="display: flex; gap: 15px;">
+                <article class="article" style="flex: 1; border-bottom: none;">
+                    <h3 class="article-title"><a href="#">Inflation Hits Record Lows</a></h3>
+                    <p class="article-excerpt">Consumer prices stabilize as supply chains recover to pre-pandemic efficiency levels.</p>
+                </article>
+                <article class="article" style="flex: 1; border-bottom: none; border-left: 1px solid var(--border-color); padding-left: 15px;">
+                    <h3 class="article-title"><a href="#">Major Mergers Reshape Media Landscape</a></h3>
+                    <p class="article-excerpt">Two entertainment titans consolidate forces in a $50B deal aimed at dominating streaming.</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- Right Column -->
+        <aside class="col col-right">
+            <h2 class="section-title">Trending Now</h2>
+            <ol class="trending-list">
+                <li><a href="#">The Surprising Benefits of the 4-Day Work Week</a></li>
+                <li><a href="#">Space Tourism: Bookings Open for Orbital Hotel</a></li>
+                <li><a href="#">Award-Winning Director Announces Sudden Retirement</a></li>
+                <li><a href="#">Secret City Discovered Beneath Amazon Rainforest</a></li>
+                <li><a href="#">Opinion: Why We Need to Rethink Urban Planning</a></li>
+            </ol>
+            
+            <h2 class="section-title" style="margin-top: 30px;">Market Watch</h2>
+            <div style="font-family: var(--sans-font); font-size: 0.9rem;">
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px dotted var(--border-color); padding: 5px 0;">
+                    <strong>DOW</strong> <span style="color: green;">▲ 34,500.21</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px dotted var(--border-color); padding: 5px 0;">
+                    <strong>NASDAQ</strong> <span style="color: green;">▲ 14,203.88</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px dotted var(--border-color); padding: 5px 0;">
+                    <strong>S&P 500</strong> <span style="color: green;">▲ 4,350.12</span>
+                </div>
+            </div>
+        </aside>
+    </main>
+</div>
+
+<script>
+    // Set Current Date dynamically
+    const dateElement = document.getElementById('current-date');
+    const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    dateElement.textContent = new Date().toLocaleDateString('en-US', options);
+
+    // Dark Mode Toggle Functionality
+    function toggleTheme() {
+        const body = document.documentElement;
+        const currentTheme = body.getAttribute('data-theme');
+        const themeBtn = document.querySelector('.theme-toggle');
+        
+        if (currentTheme === 'dark') {
+            body.removeAttribute('data-theme');
+            themeBtn.textContent = '🌙 Dark Mode';
+            localStorage.setItem('theme', 'light');
+        } else {
+            body.setAttribute('data-theme', 'dark');
+            themeBtn.textContent = '☀️ Light Mode';
+            localStorage.setItem('theme', 'dark');
+        }
+    }
+
+    // Load saved theme preference
+    window.addEventListener('DOMContentLoaded', () => {
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            document.querySelector('.theme-toggle').textContent = '☀️ Light Mode';
+        }
+    });
+
+    // Pause Ticker on Hover
+    const ticker = document.querySelector('.ticker');
+    const tickerWrap = document.querySelector('.ticker-wrap');
+    
+    tickerWrap.addEventListener('mouseenter', () => {
+        ticker.style.animationPlayState = 'paused';
+    });
+    
+    tickerWrap.addEventListener('mouseleave', () => {
+        ticker.style.animationPlayState = 'running';
+    });
+</script>
+
+</body>
+</html>

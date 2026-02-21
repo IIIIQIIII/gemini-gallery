@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instagram-Style Profile</title>
+    <style>
+        :root {
+            --bg-color: #fafafa;
+            --text-color: #262626;
+            --link-color: #00376b;
+            --border-color: #dbdbdb;
+            --blue-btn: #0095f6;
+            --blue-btn-hover: #1877f2;
+            --gray-btn: #efefef;
+            --gray-btn-hover: #dbdbdb;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 935px;
+            background-color: #fff;
+            min-height: 100vh;
+        }
+
+        /* Top Header */
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        /* Profile Header */
+        .profile-header {
+            display: flex;
+            padding: 16px;
+            gap: 20px;
+        }
+
+        .profile-avatar {
+            flex-shrink: 0;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+            padding: 3px;
+        }
+
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 2px solid #fff;
+            object-fit: cover;
+        }
+
+        .profile-stats {
+            display: flex;
+            justify-content: space-around;
+            flex-grow: 1;
+            align-items: center;
+            text-align: center;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-value {
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #8e8e8e;
+        }
+
+        /* Bio Section */
+        .bio-section {
+            padding: 0 16px 16px;
+            font-size: 14px;
+        }
+
+        .bio-name {
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .bio-category {
+            color: #8e8e8e;
+            margin-bottom: 2px;
+        }
+
+        .bio-link {
+            color: var(--link-color);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        /* Actions */
+        .actions {
+            display: flex;
+            padding: 0 16px 16px;
+            gap: 8px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-follow {
+            background-color: var(--blue-btn);
+            color: white;
+        }
+
+        .btn-follow:hover { background-color: var(--blue-btn-hover); }
+
+        .btn-following {
+            background-color: var(--gray-btn);
+            color: var(--text-color);
+        }
+
+        .btn-following:hover { background-color: var(--gray-btn-hover); }
+
+        .btn-message {
+            background-color: var(--gray-btn);
+            color: var(--text-color);
+        }
+        
+        .btn-message:hover { background-color: var(--gray-btn-hover); }
+
+        /* Highlights */
+        .highlights {
+            display: flex;
+            padding: 0 16px 16px;
+            gap: 16px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .highlights::-webkit-scrollbar {
+            display: none;
+        }
+
+        .highlight-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+        }
+
+        .highlight-circle {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            border: 1px solid var(--border-color);
+            padding: 2px;
+        }
+
+        .highlight-circle img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .highlight-label {
+            font-size: 12px;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .tab {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 12px;
+            cursor: pointer;
+            color: #8e8e8e;
+            border-bottom: 2px solid transparent;
+        }
+
+        .tab.active {
+            color: var(--text-color);
+            border-top: 1px solid var(--text-color);
+            margin-top: -1px;
+        }
+
+        .tab svg {
+            width: 24px;
+            height: 24px;
+            fill: currentColor;
+        }
+
+        /* Photo Grid */
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2px;
+        }
+
+        .photo-item {
+            aspect-ratio: 1 / 1;
+            background-color: var(--gray-btn);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .photo-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        @media (min-width: 768px) {
+            .container { margin-top: 20px; border: 1px solid var(--border-color); border-radius: 3px; }
+            .profile-header { padding: 30px; }
+            .profile-avatar { width: 150px; height: 150px; margin-right: 30px; }
+            .bio-section, .actions, .highlights { padding: 0 30px 20px; }
+            .actions { max-width: 300px; }
+            .photo-grid { gap: 4px; }
+            .tabs { justify-content: center; gap: 40px; }
+            .tab { flex: none; font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+            .tab svg { width: 12px; height: 12px; margin-right: 6px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Top Nav (Mobile mostly) -->
+        <div class="top-nav">
+            <div></div>
+            <div>johndoe_photography</div>
+            <div>☰</div>
+        </div>
+
+        <!-- Profile Header -->
+        <div class="profile-header">
+            <div class="profile-avatar">
+                <img src="https://picsum.photos/200/200?random=1" alt="Profile Picture">
+            </div>
+            <div class="profile-stats">
+                <div class="stat-item">
+                    <span class="stat-value">142</span>
+                    <span class="stat-label">Posts</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value">12.5k</span>
+                    <span class="stat-label">Followers</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value">450</span>
+                    <span class="stat-label">Following</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bio -->
+        <div class="bio-section">
+            <div class="bio-name">John Doe</div>
+            <div class="bio-category">Visual Artist</div>
+            <div class="bio-text">Capturing the world through my lens 🌍📸<br>Based in NY | Travel & Lifestyle<br>Let's collaborate! 👇</div>
+            <a href="#" class="bio-link">linktr.ee/johndoe</a>
+        </div>
+
+        <!-- Actions -->
+        <div class="actions">
+            <button id="followBtn" class="btn btn-follow" onclick="toggleFollow()">Follow</button>
+            <button class="btn btn-message">Message</button>
+        </div>
+
+        <!-- Highlights -->
+        <div class="highlights">
+            <div class="highlight-item">
+                <div class="highlight-circle"><img src="https://picsum.photos/100/100?random=2" alt="Travel"></div>
+                <span class="highlight-label">Travel ✈️</span>
+            </div>
+            <div class="highlight-item">
+                <div class="highlight-circle"><img src="https://picsum.photos/100/100?random=3" alt="Portraits"></div>
+                <span class="highlight-label">Portraits</span>
+            </div>
+            <div class="highlight-item">
+                <div class="highlight-circle"><img src="https://picsum.photos/100/100?random=4" alt="Events"></div>
+                <span class="highlight-label">Events 🎉</span>
+            </div>
+            <div class="highlight-item">
+                <div class="highlight-circle"><img src="https://picsum.photos/100/100?random=5" alt="Gear"></div>
+                <span class="highlight-label">Gear 📸</span>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab(this)">
+                <svg viewBox="0 0 24 24"><path d="M2 2h20v20H2z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 2v20M16 2v20M2 8h20M2 16h20" stroke="currentColor" stroke-width="2"/></svg>
+                <span style="display: none;" class="desktop-text">POSTS</span>
+            </div>
+            <div class="tab" onclick="switchTab(this)">
+                <svg viewBox="0 0 24 24"><path d="M2 2h20v20H2z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2l4 8M22 12l-8 4" stroke="currentColor" stroke-width="2"/></svg>
+                <span style="display: none;" class="desktop-text">REELS</span>
+            </div>
+            <div class="tab" onclick="switchTab(this)">
+                <svg viewBox="0 0 24 24"><path d="M2 12v10h20V12" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                <span style="display: none;" class="desktop-text">TAGGED</span>
+            </div>
+        </div>
+
+        <!-- Photo Grid -->
+        <div class="photo-grid" id="grid">
+            <!-- Rendered by JS -->
+        </div>
+    </div>
+
+    <script>
+        // Generate random grid photos
+        const grid = document.getElementById('grid');
+        for (let i = 0; i < 15; i++) {
+            const div = document.createElement('div');
+            div.className = 'photo-item';
+            div.innerHTML = `<img src="https://picsum.photos/300/300?random=${i + 10}" alt="Post image">`;
+            grid.appendChild(div);
+        }
+
+        // Toggle Follow Button
+        function toggleFollow() {
+            const btn = document.getElementById('followBtn');
+            if (btn.classList.contains('btn-follow')) {
+                btn.classList.remove('btn-follow');
+                btn.classList.add('btn-following');
+                btn.textContent = 'Following';
+            } else {
+                btn.classList.remove('btn-following');
+                btn.classList.add('btn-follow');
+                btn.textContent = 'Follow';
+            }
+        }
+
+        // Switch Tabs
+        function switchTab(clickedTab) {
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            clickedTab.classList.add('active');
+
+            // Optional: Regenerate grid to simulate loading different content
+            grid.innerHTML = '';
+            const count = Math.floor(Math.random() * 9) + 6; // Random count between 6 and 15
+            const seedOffset = Math.floor(Math.random() * 100);
+            for (let i = 0; i < count; i++) {
+                const div = document.createElement('div');
+                div.className = 'photo-item';
+                div.innerHTML = `<img src="https://picsum.photos/300/300?random=${i + seedOffset}" alt="Post image">`;
+                grid.appendChild(div);
+            }
+        }
+
+        // Media query text display logic for tabs
+        const mql = window.matchMedia('(min-width: 768px)');
+        function handleScreenChange(e) {
+            const spanTexts = document.querySelectorAll('.desktop-text');
+            spanTexts.forEach(span => {
+                span.style.display = e.matches ? 'inline' : 'none';
+            });
+        }
+        mql.addListener(handleScreenChange);
+        handleScreenChange(mql);
+    </script>
+</body>
+</html>

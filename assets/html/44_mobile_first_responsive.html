@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fitness Workout Tracker</title>
+    <style>
+        :root {
+            --bg-color: #0b0c10;
+            --card-color: #1f2833;
+            --accent-primary: #66fcf1;
+            --accent-secondary: #45a29e;
+            --accent-danger: #ff0055;
+            --text-main: #ffffff;
+            --text-muted: #c5c6c7;
+            --border-radius: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            color: var(--text-main);
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 430px;
+            background-color: var(--bg-color);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header h1 {
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .header h1 span {
+            color: var(--accent-primary);
+        }
+
+        /* Progress Ring */
+        .progress-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            height: 160px;
+        }
+        .circular-progress {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: conic-gradient(var(--accent-primary) 270deg, var(--card-color) 0deg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            box-shadow: 0 0 20px rgba(102, 252, 241, 0.2);
+        }
+        .circular-progress::before {
+            content: "";
+            position: absolute;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background-color: var(--bg-color);
+        }
+        .progress-value {
+            position: relative;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .progress-value span {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        /* Calendar Dots */
+        .calendar-dots {
+            display: flex;
+            justify-content: space-between;
+            background: var(--card-color);
+            padding: 15px 20px;
+            border-radius: var(--border-radius);
+        }
+        .dot-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .dot-day {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #333;
+        }
+        .dot.completed {
+            background-color: var(--accent-primary);
+            box-shadow: 0 0 8px var(--accent-primary);
+        }
+        .dot.active {
+            border: 2px solid var(--accent-primary);
+            background-color: transparent;
+        }
+
+        /* Today's Workout Card */
+        .workout-card {
+            background-color: var(--card-color);
+            border-radius: var(--border-radius);
+            padding: 20px;
+        }
+        .workout-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .workout-title {
+            font-size: 18px;
+            font-weight: 700;
+        }
+        .exercise-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .exercise-item {
+            background: rgba(0,0,0,0.2);
+            padding: 12px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .exercise-item:hover {
+            border-left: 4px solid var(--accent-primary);
+        }
+        .exercise-info h4 {
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+        .exercise-info p {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Exercise Details (Sets/Reps) */
+        .exercise-detail {
+            background-color: var(--card-color);
+            border-radius: var(--border-radius);
+            padding: 20px;
+        }
+        .detail-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--accent-secondary);
+        }
+        .input-group-wrapper {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .input-group {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .input-group label {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .input-group input {
+            background: #111;
+            border: 1px solid #333;
+            color: #fff;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+        }
+        .input-group input:focus {
+            border-color: var(--accent-primary);
+        }
+        .btn-log {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background-color: var(--accent-secondary);
+            color: #fff;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        /* Timer Section */
+        .timer-section {
+            margin-top: auto;
+            text-align: center;
+        }
+        .timer-display {
+            font-size: 36px;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            margin-bottom: 15px;
+            color: var(--accent-primary);
+        }
+        .btn-start {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(45deg, var(--accent-primary), var(--accent-secondary));
+            color: #000;
+            border: none;
+            border-radius: 30px;
+            font-size: 18px;
+            font-weight: 800;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(102, 252, 241, 0.4);
+            transition: transform 0.1s;
+        }
+        .btn-start:active {
+            transform: scale(0.98);
+        }
+        .btn-start.active {
+            background: var(--accent-danger);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 0, 85, 0.4);
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    
+    <div class="header">
+        <h1>Fit<span>Track</span></h1>
+        <div style="width: 40px; height: 40px; border-radius: 50%; background: #333; background-image: url('data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'%2366fcf1\'><path d=\'M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z\'/></svg>'); background-size: cover;"></div>
+    </div>
+
+    <div class="progress-container">
+        <div class="circular-progress">
+            <div class="progress-value">
+                75%
+                <span>Daily Goal</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="calendar-dots">
+        <div class="dot-wrapper"><span class="dot-day">M</span><div class="dot completed"></div></div>
+        <div class="dot-wrapper"><span class="dot-day">T</span><div class="dot completed"></div></div>
+        <div class="dot-wrapper"><span class="dot-day">W</span><div class="dot completed"></div></div>
+        <div class="dot-wrapper"><span class="dot-day">T</span><div class="dot active"></div></div>
+        <div class="dot-wrapper"><span class="dot-day">F</span><div class="dot"></div></div>
+        <div class="dot-wrapper"><span class="dot-day">S</span><div class="dot"></div></div>
+        <div class="dot-wrapper"><span class="dot-day">S</span><div class="dot"></div></div>
+    </div>
+
+    <div class="workout-card">
+        <div class="workout-header">
+            <h2 class="workout-title">Today: Power Upper</h2>
+            <span style="color: var(--accent-primary); font-size: 14px;">45 Min</span>
+        </div>
+        <ul class="exercise-list">
+            <li class="exercise-item" onclick="selectExercise('Incline Bench Press')">
+                <div class="exercise-info">
+                    <h4>Incline Bench Press</h4>
+                    <p>4 Sets • 8-10 Reps</p>
+                </div>
+                <div style="color: var(--text-muted);">▶</div>
+            </li>
+            <li class="exercise-item" onclick="selectExercise('Pull-ups')">
+                <div class="exercise-info">
+                    <h4>Pull-ups</h4>
+                    <p>3 Sets • AMRAP</p>
+                </div>
+                <div style="color: var(--text-muted);">▶</div>
+            </li>
+            <li class="exercise-item" onclick="selectExercise('Dumbbell Rows')">
+                <div class="exercise-info">
+                    <h4>Dumbbell Rows</h4>
+                    <p>3 Sets • 12 Reps</p>
+                </div>
+                <div style="color: var(--text-muted);">▶</div>
+            </li>
+        </ul>
+    </div>
+
+    <div class="exercise-detail">
+        <div class="detail-title" id="selected-exercise">Select an exercise...</div>
+        <div class="input-group-wrapper">
+            <div class="input-group">
+                <label>Weight (kg)</label>
+                <input type="number" placeholder="0" id="input-weight">
+            </div>
+            <div class="input-group">
+                <label>Reps</label>
+                <input type="number" placeholder="0" id="input-reps">
+            </div>
+        </div>
+        <button class="btn-log" onclick="logSet()">Log Set</button>
+    </div>
+
+    <div class="timer-section">
+        <div class="timer-display" id="timer">00:00</div>
+        <button class="btn-start" id="start-btn" onclick="toggleTimer()">Start Workout</button>
+    </div>
+
+</div>
+
+<script>
+    // Exercise Selection
+    function selectExercise(name) {
+        document.getElementById('selected-exercise').innerText = name;
+        document.getElementById('input-weight').value = '';
+        document.getElementById('input-reps').value = '';
+    }
+
+    // Set Logging
+    function logSet() {
+        const ex = document.getElementById('selected-exercise').innerText;
+        if(ex === 'Select an exercise...') return alert('Please select an exercise first.');
+        const w = document.getElementById('input-weight').value;
+        const r = document.getElementById('input-reps').value;
+        if(w && r) {
+            // Flash effect on log
+            const btn = document.querySelector('.btn-log');
+            btn.style.backgroundColor = 'var(--accent-primary)';
+            btn.style.color = '#000';
+            btn.innerText = 'Set Logged!';
+            setTimeout(() => {
+                btn.style.backgroundColor = 'var(--accent-secondary)';
+                btn.style.color = '#fff';
+                btn.innerText = 'Log Set';
+                document.getElementById('input-reps').value = '';
+            }, 1000);
+        }
+    }
+
+    // Timer Logic
+    let timerInterval;
+    let seconds = 0;
+    let isRunning = false;
+
+    function formatTime(sec) {
+        const m = Math.floor(sec / 60).toString().padStart(2, '0');
+        const s = (sec % 60).toString().padStart(2, '0');
+        return `${m}:${s}`;
+    }
+
+    function toggleTimer() {
+        const btn = document.getElementById('start-btn');
+        const display = document.getElementById('timer');
+
+        if (isRunning) {
+            clearInterval(timerInterval);
+            btn.innerText = "Resume Workout";
+            btn.classList.remove('active');
+            isRunning = false;
+        } else {
+            btn.innerText = "Pause Workout";
+            btn.classList.add('active');
+            isRunning = true;
+            timerInterval = setInterval(() => {
+                seconds++;
+                display.innerText = formatTime(seconds);
+            }, 1000);
+        }
+    }
+
+    // Initialize defaults
+    selectExercise('Incline Bench Press');
+</script>
+
+</body>
+</html>

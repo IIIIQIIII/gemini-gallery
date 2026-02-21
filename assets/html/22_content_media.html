@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Waves Podcast</title>
+    <link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@500;700&family=Space+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0d0e15;
+            --primary: #ff007f;
+            --secondary: #00f0ff;
+            --tertiary: #7000ff;
+            --text-main: #ffffff;
+            --text-muted: #b0b3c6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Clash Display', sans-serif;
+            text-transform: uppercase;
+        }
+
+        /* Wave Backgrounds */
+        .wave-bg-top {
+            background: var(--bg-color) url('data:image/svg+xml;utf8,<svg viewBox="0 0 1440 320" xmlns="http://www.w3.org/2000/svg"><path fill="%237000ff" fill-opacity="0.3" d="M0,192L48,197.3C96,203,192,213,288,229.3C384,245,480,267,576,250.7C672,235,768,181,864,181.3C960,181,1056,235,1152,234.7C1248,235,1344,181,1392,154.7L1440,128L1440,0L1392,0C1344,0,1248,0,1152,0C1056,0,960,0,864,0C768,0,672,0,576,0C480,0,384,0,288,0C192,0,96,0,48,0L0,0Z"></path><path fill="%23ff007f" fill-opacity="0.5" d="M0,64L60,85.3C120,107,240,149,360,149.3C480,149,600,107,720,117.3C840,128,960,192,1080,197.3C1200,203,1320,149,1380,122.7L1440,96L1440,0L1380,0C1320,0,1200,0,1080,0C960,0,840,0,720,0C600,0,480,0,360,0C240,0,120,0,60,0L0,0Z"></path></svg>') no-repeat top;
+            background-size: cover;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        header {
+            padding: 40px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 2px;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 80px 0 120px;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 5rem;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            text-shadow: 4px 4px 0px var(--tertiary);
+        }
+
+        .hero p {
+            font-size: 1.5rem;
+            color: var(--text-muted);
+            max-width: 700px;
+            margin: 0 auto 50px;
+        }
+
+        /* Player */
+        .player-container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 2px solid var(--secondary);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 800px;
+            margin: 0 auto;
+            box-shadow: 0 0 30px rgba(0, 240, 255, 0.2);
+        }
+
+        .player-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .tag {
+            background: var(--primary);
+            color: #fff;
+            padding: 5px 15px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .player-controls {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .play-btn {
+            background: var(--secondary);
+            border: none;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .play-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px var(--secondary);
+        }
+
+        .play-icon {
+            width: 0;
+            height: 0;
+            border-top: 10px solid transparent;
+            border-left: 15px solid var(--bg-color);
+            border-bottom: 10px solid transparent;
+            margin-left: 5px;
+        }
+
+        .pause-icon {
+            display: none;
+            width: 15px;
+            height: 20px;
+            border-left: 5px solid var(--bg-color);
+            border-right: 5px solid var(--bg-color);
+        }
+
+        .progress-wrapper {
+            flex-grow: 1;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: #2a2c3a;
+            border-radius: 5px;
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+
+        .time-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 5px;
+        }
+
+        /* Subscribe Buttons */
+        .subscribe-section {
+            padding: 60px 0;
+            text-align: center;
+        }
+
+        .subscribe-section h3 {
+            font-size: 2rem;
+            margin-bottom: 30px;
+            color: var(--secondary);
+        }
+
+        .platform-btns {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .platform-btn {
+            display: inline-flex;
+            align-items: center;
+            padding: 15px 30px;
+            background: transparent;
+            border: 2px solid var(--text-muted);
+            color: #fff;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+        }
+
+        .platform-btn:hover {
+            border-color: var(--primary);
+            background: var(--primary);
+            box-shadow: 0 0 20px rgba(255, 0, 127, 0.4);
+        }
+
+        /* Episodes Section */
+        .episodes {
+            padding: 80px 0;
+            background: #11131c;
+            position: relative;
+        }
+
+        .episodes::before {
+            content: '';
+            position: absolute;
+            top: -100px;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            background: url('data:image/svg+xml;utf8,<svg viewBox="0 0 1440 100" xmlns="http://www.w3.org/2000/svg"><path fill="%2311131c" d="M0,50L80,55C160,60,320,70,480,65C640,60,800,40,960,35C1120,30,1280,40,1360,45L1440,50L1440,100L1360,100C1280,100,1120,100,960,100C800,100,640,100,480,100C320,100,160,100,80,100L0,100Z"></path></svg>') no-repeat bottom;
+            background-size: cover;
+        }
+
+        .section-title {
+            font-size: 3.5rem;
+            margin-bottom: 50px;
+            text-align: center;
+        }
+
+        .episode-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .episode-card {
+            background: var(--bg-color);
+            border: 1px solid #2a2c3a;
+            border-radius: 15px;
+            overflow: hidden;
+            transition: transform 0.3s, border-color 0.3s;
+        }
+
+        .episode-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--tertiary);
+        }
+
+        .ep-thumb {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(45deg, var(--tertiary), var(--primary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            font-family: 'Clash Display';
+            color: rgba(255,255,255,0.3);
+        }
+
+        .ep-content {
+            padding: 25px;
+        }
+
+        .ep-content h4 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .ep-content p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+        }
+
+        .listen-link {
+            color: var(--secondary);
+            text-decoration: none;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: inline-block;
+        }
+
+        .listen-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Bio Section */
+        .bio {
+            padding: 100px 0;
+            display: flex;
+            align-items: center;
+            gap: 50px;
+            flex-wrap: wrap;
+        }
+
+        .bio-img {
+            flex: 1;
+            min-width: 300px;
+            height: 400px;
+            background: url('https://images.unsplash.com/photo-1590602847861-f357a9332bbc?auto=format&fit=crop&q=80&w=800') center/cover;
+            border-radius: 20px;
+            box-shadow: -20px 20px 0px var(--primary);
+        }
+
+        .bio-text {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .bio-text h2 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            color: var(--secondary);
+        }
+
+        .bio-text p {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+
+        /* Newsletter */
+        .newsletter {
+            padding: 100px 0;
+            background: linear-gradient(135deg, var(--tertiary), var(--primary));
+            text-align: center;
+        }
+
+        .newsletter h2 {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .newsletter p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+        }
+
+        .nl-form {
+            display: flex;
+            max-width: 600px;
+            margin: 0 auto;
+            gap: 10px;
+        }
+
+        .nl-input {
+            flex-grow: 1;
+            padding: 20px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-family: inherit;
+            outline: none;
+        }
+
+        .nl-btn {
+            padding: 0 40px;
+            border: none;
+            border-radius: 50px;
+            background: var(--bg-color);
+            color: #fff;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .nl-btn:hover {
+            background: var(--secondary);
+            color: var(--bg-color);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 30px;
+            background: var(--bg-color);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 3rem; }
+            .section-title { font-size: 2.5rem; }
+            .nl-form { flex-direction: column; }
+            .nl-btn { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="wave-bg-top">
+        <div class="container">
+            <header>
+                <div class="logo">NEON WAVES</div>
+            </header>
+
+            <section class="hero">
+                <h1>Ride the Digital Frequency</h1>
+                <p>Exploring the intersection of cyberpunk culture, synthwave aesthetics, and futuristic technology. Tune in every Tuesday.</p>
+                
+                <div class="player-container">
+                    <div class="player-header">
+                        <span class="tag">Latest Episode</span>
+                        <h3>Ep 42: The Virtual Metropolis</h3>
+                    </div>
+                    <div class="player-controls">
+                        <button class="play-btn" id="playBtn">
+                            <div class="play-icon" id="playIcon"></div>
+                            <div class="pause-icon" id="pauseIcon"></div>
+                        </button>
+                        <div class="progress-wrapper">
+                            <div class="progress-bar" id="progressBar">
+                                <div class="progress-fill" id="progressFill"></div>
+                            </div>
+                            <div class="time-info">
+                                <span id="currentTime">00:00</span>
+                                <span>45:30</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <section class="subscribe-section container">
+        <h3>Available On All Frequencies</h3>
+        <div class="platform-btns">
+            <a href="#" class="platform-btn">Spotify</a>
+            <a href="#" class="platform-btn">Apple Podcasts</a>
+            <a href="#" class="platform-btn">Google Podcasts</a>
+            <a href="#" class="platform-btn">YouTube</a>
+        </div>
+    </section>
+
+    <section class="episodes">
+        <div class="container">
+            <h2 class="section-title">Past Broadcasts</h2>
+            <div class="episode-list">
+                <div class="episode-card">
+                    <div class="ep-thumb">#41</div>
+                    <div class="ep-content">
+                        <h4>Echoes of the Grid</h4>
+                        <p>We dive deep into the origins of synthwave and interview the pioneer producers shaping the new retro soundscape.</p>
+                        <a href="#" class="listen-link">Listen Now →</a>
+                    </div>
+                </div>
+                <div class="episode-card">
+                    <div class="ep-thumb">#40</div>
+                    <div class="ep-content">
+                        <h4>AI & the Human Ghost</h4>
+                        <p>A philosophical discussion on artificial intelligence, consciousness, and what it means to be alive in the year 2040.</p>
+                        <a href="#" class="listen-link">Listen Now →</a>
+                    </div>
+                </div>
+                <div class="episode-card">
+                    <div class="ep-thumb">#39</div>
+                    <div class="ep-content">
+                        <h4>Neon Noir Cinema</h4>
+                        <p>Breaking down the aesthetic elements of modern cyberpunk films and their influence on contemporary fashion.</p>
+                        <a href="#" class="listen-link">Listen Now →</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="container bio">
+        <div class="bio-img"></div>
+        <div class="bio-text">
+            <h2>Meet The Host</h2>
+            <p><strong>Alex "Cypher" Vance</strong> is a digital archaeologist, synth enthusiast, and audio engineer.</p>
+            <p>With over a decade spent traversing the underground tech scenes of Neo-Tokyo and Berlin, Alex brings a unique perspective on how technology shapes our culture and sound. When not behind the mic, they are usually found soldering custom synthesizers or digging through digital archives.</p>
+        </div>
+    </section>
+
+    <section class="newsletter">
+        <div class="container">
+            <h2>Join the Syndicate</h2>
+            <p>Get exclusive bonus episodes, tracklists, and early access to merch directly to your inbox.</p>
+            <form class="nl-form" onsubmit="event.preventDefault(); alert('Subscribed successfully!');">
+                <input type="email" class="nl-input" placeholder="Enter your email address" required>
+                <button type="submit" class="nl-btn">Subscribe</button>
+            </form>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 Neon Waves Podcast. All rights reserved. Transmitting from the void.</p>
+    </footer>
+
+    <script>
+        const playBtn = document.getElementById('playBtn');
+        const playIcon = document.getElementById('playIcon');
+        const pauseIcon = document.getElementById('pauseIcon');
+        const progressFill = document.getElementById('progressFill');
+        const currentTimeEl = document.getElementById('currentTime');
+        const progressBar = document.getElementById('progressBar');
+        
+        let isPlaying = false;
+        let progress = 0;
+        let duration = 45 * 60 + 30; // 45:30 in seconds
+        let timer;
+
+        function formatTime(seconds) {
+            const m = Math.floor(seconds / 60);
+            const s = Math.floor(seconds % 60);
+            return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+        }
+
+        playBtn.addEventListener('click', () => {
+            isPlaying = !isPlaying;
+            if (isPlaying) {
+                playIcon.style.display = 'none';
+                pauseIcon.style.display = 'block';
+                timer = setInterval(() => {
+                    progress += 1; // Speed up slightly for demo purposes
+                    if(progress >= duration) {
+                        progress = 0;
+                        isPlaying = false;
+                        playIcon.style.display = 'block';
+                        pauseIcon.style.display = 'none';
+                        clearInterval(timer);
+                    }
+                    progressFill.style.width = `${(progress / duration) * 100}%`;
+                    currentTimeEl.textContent = formatTime(progress);
+                }, 1000); // 1 real second
+            } else {
+                playIcon.style.display = 'block';
+                pauseIcon.style.display = 'none';
+                clearInterval(timer);
+            }
+        });
+
+        progressBar.addEventListener('click', (e) => {
+            const rect = progressBar.getBoundingClientRect();
+            const clickX = e.clientX - rect.left;
+            const width = rect.width;
+            const percentage = clickX / width;
+            progress = percentage * duration;
+            progressFill.style.width = `${percentage * 100}%`;
+            currentTimeEl.textContent = formatTime(progress);
+        });
+    </script>
+</body>
+</html>

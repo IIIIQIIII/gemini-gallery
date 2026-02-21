@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Checkout</title>
+    <style>
+        :root {
+            --primary: #0f4c81; /* Trustworthy blue */
+            --primary-hover: #0c3c66;
+            --bg: #f8f9fa;
+            --surface: #ffffff;
+            --border: #e2e8f0;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --error: #ef4444;
+            --success: #10b981;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            --radius: 8px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            line-height: 1.5;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        h1, h2, h3 {
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        h1 {
+            font-size: 1.75rem;
+            margin-bottom: 1.5rem;
+            grid-column: 1 / -1;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1rem;
+        }
+
+        .section {
+            background: var(--surface);
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        label {
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 1rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.1);
+        }
+
+        input.error {
+            border-color: var(--error);
+        }
+
+        .error-message {
+            color: var(--error);
+            font-size: 0.75rem;
+            display: none;
+        }
+
+        .payment-methods {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .payment-method {
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transition: border-color 0.2s;
+        }
+
+        .payment-method:hover {
+            border-color: var(--primary);
+        }
+
+        .payment-method.active {
+            border-color: var(--primary);
+            background-color: rgba(15, 76, 129, 0.02);
+        }
+
+        .card-details {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+            display: none;
+        }
+
+        .card-details.active {
+            display: grid;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            background: var(--surface);
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 2rem;
+        }
+
+        .order-items {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1.5rem;
+        }
+
+        .item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .item-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .item-name {
+            font-weight: 500;
+        }
+
+        .item-qty {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .promo-section {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1.5rem;
+        }
+
+        .promo-section input {
+            flex: 1;
+            padding: 0.5rem;
+        }
+
+        .btn-secondary {
+            padding: 0.5rem 1rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background: #e2e8f0;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+        }
+
+        .summary-row.total {
+            color: var(--text-main);
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 1rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 1.125rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background-color 0.2s;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-primary:disabled {
+            background: var(--text-muted);
+            cursor: not-allowed;
+        }
+
+        .loader {
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top: 3px solid white;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            display: none;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .secure-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            margin-top: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Secure Checkout</h1>
+
+    <div class="main-content">
+        <form id="checkoutForm">
+            <!-- Shipping Section -->
+            <div class="section">
+                <h2 class="section-title">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                    Shipping Address
+                </h2>
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label for="firstName">First Name</label>
+                        <input type="text" id="firstName" name="firstName" required>
+                        <span class="error-message">First name is required</span>
+                    </div>
+                    <div class="input-group">
+                        <label for="lastName">Last Name</label>
+                        <input type="text" id="lastName" name="lastName" required>
+                        <span class="error-message">Last name is required</span>
+                    </div>
+                    <div class="input-group full-width">
+                        <label for="address">Street Address</label>
+                        <input type="text" id="address" name="address" required>
+                        <span class="error-message">Address is required</span>
+                    </div>
+                    <div class="input-group">
+                        <label for="city">City</label>
+                        <input type="text" id="city" name="city" required>
+                        <span class="error-message">City is required</span>
+                    </div>
+                    <div class="input-group">
+                        <label for="state">State</label>
+                        <select id="state" name="state" required>
+                            <option value="">Select State</option>
+                            <option value="CA">California</option>
+                            <option value="NY">New York</option>
+                            <option value="TX">Texas</option>
+                            <option value="FL">Florida</option>
+                        </select>
+                        <span class="error-message">State is required</span>
+                    </div>
+                    <div class="input-group">
+                        <label for="zip">ZIP Code</label>
+                        <input type="text" id="zip" name="zip" required pattern="^\d{5}(-\d{4})?$">
+                        <span class="error-message">Valid ZIP code required</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Section -->
+            <div class="section">
+                <h2 class="section-title">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+                    Payment Method
+                </h2>
+                <div class="payment-methods">
+                    <label class="payment-method active">
+                        <input type="radio" name="payment" value="credit" checked>
+                        Credit Card
+                    </label>
+                    
+                    <div class="form-grid card-details active" id="cardDetails">
+                        <div class="input-group full-width">
+                            <label for="cardNumber">Card Number</label>
+                            <input type="text" id="cardNumber" name="cardNumber" placeholder="0000 0000 0000 0000" maxlength="19">
+                            <span class="error-message">Valid card number required</span>
+                        </div>
+                        <div class="input-group">
+                            <label for="expDate">Expiration Date</label>
+                            <input type="text" id="expDate" name="expDate" placeholder="MM/YY" maxlength="5">
+                            <span class="error-message">Valid date required</span>
+                        </div>
+                        <div class="input-group">
+                            <label for="cvv">CVV</label>
+                            <input type="text" id="cvv" name="cvv" placeholder="123" maxlength="4">
+                            <span class="error-message">Valid CVV required</span>
+                        </div>
+                    </div>
+
+                    <label class="payment-method">
+                        <input type="radio" name="payment" value="paypal">
+                        PayPal
+                    </label>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Order Summary Sidebar -->
+    <div class="sidebar">
+        <h2>Order Summary</h2>
+        
+        <div class="order-items" style="margin-top: 1rem;">
+            <div class="item">
+                <div class="item-details">
+                    <span class="item-name">Premium Wireless Headphones</span>
+                    <span class="item-qty">Qty: 1</span>
+                </div>
+                <span>$299.00</span>
+            </div>
+            <div class="item">
+                <div class="item-details">
+                    <span class="item-name">Protective Case</span>
+                    <span class="item-qty">Qty: 1</span>
+                </div>
+                <span>$29.00</span>
+            </div>
+        </div>
+
+        <div class="promo-section">
+            <input type="text" id="promoCode" placeholder="Promo code">
+            <button type="button" class="btn-secondary" onclick="applyPromo()">Apply</button>
+        </div>
+        <span id="promoMessage" style="color: var(--success); font-size: 0.875rem; display: none; margin-top: -1rem; margin-bottom: 1rem; display: block;"></span>
+
+        <div class="summary-row">
+            <span>Subtotal</span>
+            <span id="subtotal">$328.00</span>
+        </div>
+        <div class="summary-row">
+            <span>Shipping</span>
+            <span>Free</span>
+        </div>
+        <div class="summary-row">
+            <span>Tax</span>
+            <span>$26.24</span>
+        </div>
+        <div class="summary-row total">
+            <span>Total</span>
+            <span id="total">$354.24</span>
+        </div>
+
+        <button type="submit" form="checkoutForm" class="btn-primary" id="submitBtn">
+            <span class="btn-text">Place Order</span>
+            <div class="loader"></div>
+        </button>
+
+        <div class="secure-badge">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            256-bit SSL Secure Checkout
+        </div>
+    </div>
+</div>
+
+<script>
+    // Payment Method Toggle
+    const paymentRadios = document.querySelectorAll('input[name="payment"]');
+    const cardDetails = document.getElementById('cardDetails');
+    const paymentLabels = document.querySelectorAll('.payment-method');
+
+    paymentRadios.forEach(radio => {
+        radio.addEventListener('change', (e) => {
+            paymentLabels.forEach(label => label.classList.remove('active'));
+            e.target.closest('.payment-method').classList.add('active');
+            
+            if (e.target.value === 'credit') {
+                cardDetails.classList.add('active');
+                setCardRequired(true);
+            } else {
+                cardDetails.classList.remove('active');
+                setCardRequired(false);
+            }
+        });
+    });
+
+    function setCardRequired(isRequired) {
+        document.getElementById('cardNumber').required = isRequired;
+        document.getElementById('expDate').required = isRequired;
+        document.getElementById('cvv').required = isRequired;
+    }
+    setCardRequired(true);
+
+    // Card Input Formatting
+    document.getElementById('cardNumber').addEventListener('input', function(e) {
+        this.value = this.value.replace(/\D/g, '').replace(/(.{4})/g, '$1 ').trim();
+    });
+
+    document.getElementById('expDate').addEventListener('input', function(e) {
+        this.value = this.value.replace(/\D/g, '').replace(/^(\d{2})/, '$1/').substring(0, 5);
+    });
+
+    // Promo Code Logic
+    function applyPromo() {
+        const code = document.getElementById('promoCode').value;
+        const msg = document.getElementById('promoMessage');
+        if (code.toLowerCase() === 'save10') {
+            msg.textContent = 'Promo applied: -$10.00';
+            msg.style.display = 'block';
+            msg.style.color = 'var(--success)';
+            document.getElementById('total').textContent = '$344.24';
+        } else if (code) {
+            msg.textContent = 'Invalid promo code';
+            msg.style.display = 'block';
+            msg.style.color = 'var(--error)';
+        }
+    }
+
+    // Form Validation and Submission
+    const form = document.getElementById('checkoutForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const btnText = submitBtn.querySelector('.btn-text');
+    const loader = submitBtn.querySelector('.loader');
+
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        
+        // Reset errors
+        document.querySelectorAll('.error').forEach(el => el.classList.remove('error'));
+        document.querySelectorAll('.error-message').forEach(el => el.style.display = 'none');
+        
+        let isValid = true;
+        const requiredFields = form.querySelectorAll('[required]');
+        
+        requiredFields.forEach(field => {
+            if (!field.value.trim()) {
+                isValid = false;
+                showError(field);
+            } else if (field.id === 'zip' && !/^\d{5}(-\d{4})?$/.test(field.value)) {
+                isValid = false;
+                showError(field);
+            }
+        });
+
+        if (document.querySelector('input[name="payment"]:checked').value === 'credit') {
+            const cardStr = document.getElementById('cardNumber').value.replace(/\s/g, '');
+            if (cardStr.length < 15) {
+                isValid = false;
+                showError(document.getElementById('cardNumber'));
+            }
+        }
+
+        if (isValid) {
+            // Loading State
+            submitBtn.disabled = true;
+            btnText.style.display = 'none';
+            loader.style.display = 'block';
+            
+            // Mock API Call
+            setTimeout(() => {
+                loader.style.display = 'none';
+                btnText.style.display = 'block';
+                btnText.textContent = 'Order Confirmed!';
+                submitBtn.style.background = 'var(--success)';
+                
+                setTimeout(() => {
+                    alert('Order placed successfully!');
+                    form.reset();
+                    submitBtn.disabled = false;
+                    submitBtn.style.background = 'var(--primary)';
+                    btnText.textContent = 'Place Order';
+                }, 1000);
+            }, 2000);
+        }
+    });
+
+    function showError(element) {
+        element.classList.add('error');
+        const errorMsg = element.nextElementSibling;
+        if (errorMsg && errorMsg.classList.contains('error-message')) {
+            errorMsg.style.display = 'block';
+        }
+    }
+
+    // Clear errors on input
+    form.addEventListener('input', (e) => {
+        if (e.target.classList.contains('error')) {
+            e.target.classList.remove('error');
+            const errorMsg = e.target.nextElementSibling;
+            if (errorMsg && errorMsg.classList.contains('error-message')) {
+                errorMsg.style.display = 'none';
+            }
+        }
+    });
+</script>
+</body>
+</html>
