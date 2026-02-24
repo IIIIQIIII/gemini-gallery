@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEON DRIFT</title>
+    <style>
+        body {
+            margin: 0; padding: 0; background-color: #050508; color: white;
+            font-family: 'Consolas', 'Courier New', monospace; overflow: hidden;
+            display: flex; justify-content: center; align-items: center; height: 100vh;
+        }
+        #gameCanvas {
+            background-color: #0a1118; box-shadow: 0 0 50px rgba(0, 200, 255, 0.1);
+            border: 1px solid #112233; max-width: 100%; max-height: 100%;
+        }
+        #ui {
+            position: absolute; top: 20px; left: 20px; background: rgba(5, 10, 15, 0.85);
+            padding: 20px; border-radius: 4px; pointer-events: none; z-index: 10;
+            border: 1px solid #00ffcc; box-shadow: 0 0 15px rgba(0,255,204,0.2);
+            backdrop-filter: blur(5px);
+        }
+        h1 { margin: 0 0 10px 0; font-size: 20px; color: #00ffcc; text-transform: uppercase;}
+        .key { background: #222; padding: 2px 6px; border-radius: 2px; color: #00ffcc; border: 1px solid #444; }
+        #autoBtn {
+            margin-top: 15px; padding: 12px; background: transparent; color: #00ffcc;
+            border: 1px solid #00ffcc; font-weight: bold; cursor: pointer;
+            pointer-events: auto; width: 100%; font-size: 14px; transition: 0.3s;
+        }
+        #autoBtn:hover { background: rgba(0, 255, 204, 0.2); }
+        #autoBtn.active { background: #00ffcc; color: #000; box-shadow: 0 0 20px rgba(0,255,204,0.6); }
+        #telemetry { margin-top: 15px; font-size: 12px; line-height: 1.5; color: #88ccff; }
+        .val { color: #fff; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div id="ui">
+        <h1>NEON DRIFT</h1>
+        <p><span class="key">W</span> <span class="key">S</span> : Gas / Brake</p>
+        <p><span class="key">A</span> <span class="key">D</span> : Steer | <span class="key">SPC</span>: Drift</p>
+        <button id="autoBtn" onclick="toggleAuto()">AUTO MODE: OFF (Press T)</button>
+        <div id="telemetry" style="display:none;">
+            [GLOBAL STATE]<br>
+            SPEED: <span id="t-speed" class="val">0.0</span><br>
+            CURVATURE: <span id="t-curv" class="val">0.00</span><br>
+            ERROR DIST: <span id="t-err" class="val">0.0</span> px<br>
+            TARGET SLIP: <span id="t-tslip" class="val">0.0</span>°<br>
+            ACTUAL SLIP: <span id="t-aslip" class="val">0.0</span>°<br>
+        </div>
+    </div>
+
+    <canvas id="gameCanvas" width="1280" height="720"></canvas>
+
+<script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let autoMode = false;
+    let keys = { w: false, a: false, s: false, d: false, space: false };
+    
+    // AI Target Visualization Vectors
+    let mathVectors = { px:0, py:0, targetVx:0, targetVy:0, targetNoseX:0, targetNoseY:0 };
+
+    window.addEventListener('keydown', (e) => {
+        if(e.key.toLowerCase() === 'w' || e.key === 'ArrowUp') keys.w = true;
+        if(e.key.toLowerCase() === 'a' || e.key === 'ArrowLeft') keys.a = true;
+        if(e.key.toLowerCase() === 's' || e.key === 'ArrowDown') keys.s = true;
+        if(e.key.toLowerCase() === 'd' || e.key === 'ArrowRight') keys.d = true;
+        if(e.key === ' ') keys.space = true;
+        if(e.key.toLowerCase() === 't') toggleAuto();
+    });
+    window.addEventListener('keyup', (e) => {
+        if(e.key.toLowerCase() === 'w' || e.key === 'ArrowUp') keys.w = false;
+        if(e.key.toLowerCase() === 'a' || e.key === 'ArrowLeft') keys.a = false;
+        if(e.key.toLowerCase() === 's' || e.key === 'ArrowDown') keys.s = false;
+        if(e.key.toLowerCase() === 'd' || e.key === 'ArrowRight') keys.d = false;
+        if(e.key === ' ') keys.space = false;
+    });
+
+    function toggleAuto() {
+        autoMode = !autoMode;
+        const btn = document.getElementById('autoBtn');
+        document.getElementById('telemetry').style.display = autoMode ? 'block' : 'none';
+        btn.classList.toggle('active', autoMode);
+        btn.innerText = autoMode ? "AUTO MODE: ON" : "AUTO MODE: OFF (Press T)";
+        keys = { w: false, a: false, s: false, d: false, space: false };
+    }
+
+    const car = {
+        x: 640, y: 200, width: 18, length: 38, angle: 0,
+        vx: 0, vy: 0, power: 0.45, brakePower: 0.8,
+        maxSpeed: 22, turnSpeed: 0.06, color: '#ff2a2a'
+    };
+
+    const skidmarks = []; const particles = [];
+
+    function normalizeAngle(a) {
+        while (a > Math.PI) a -= Math.PI * 2;
+        while (a < -Math.PI) a += Math.PI * 2;
+        return a;
+    }
+
+    // =========================================================================
+    // 1. Global Track Parameterization
+    // Maps any coordinate (x,y) onto the track equation to get tangent, curvature, and error
+    // =========================================================================
+    function getGlobalTrackParams(cx, cy) {
+        let px, py, tangentAngle;
+        
+        // Track is divided into 4 Voronoi regions (full plane coverage, no gaps)
+        let isTop = (cy < 360 && cx >= 350 && cx <= 930);
+        let isBot = (cy >= 360 && cx >= 350 && cx <= 930);
+        let isRight = (cx > 930);
+        let isLeft = (cx < 350);
+
+        let distToCurve = 9999; 
+
+        if (isTop) {
+            px = cx; py = 200; tangentAngle = 0; // Facing right
+            distToCurve = 930 - cx;
+        } else if (isBot) {
+            px = cx; py = 520; tangentAngle = Math.PI; // Facing left
+            distToCurve = cx - 350;
+        } else if (isRight) {
+            let angle = Math.atan2(cy - 360, cx - 930);
+            px = 930 + 160 * Math.cos(angle); py = 360 + 160 * Math.sin(angle);
+            tangentAngle = angle + Math.PI/2; 
+            distToCurve = 0; // Already inside the curve
+        } else if (isLeft) {
+            let angle = Math.atan2(cy - 360, cx - 350);
+            px = 350 + 160 * Math.cos(angle); py = 360 + 160 * Math.sin(angle);
+            tangentAngle = angle + Math.PI/2; 
+            distToCurve = 0; 
+        }
+
+        // Base curvature: straight=0, curve=1 (clockwise closed loop, curvature always positive)
+        let inCurve = (isRight || isLeft) ? 1 : 0;
+        
+        // Continuous curvature interpolation: 160px lookahead, smooth transition into curves
+        let lookahead = 160;
+        let curveAnticipation = 0;
+        if (inCurve === 0 && distToCurve < lookahead && distToCurve > 0) {
+            // Quadratic smooth mapping from [0, 160] distance to [1, 0] effective curvature
+            curveAnticipation = Math.pow(1 - (distToCurve / lookahead), 1.5);
+        }
+        
+        let effectiveCurvature = inCurve === 1 ? 1 : curveAnticipation;
+        return { px, py, tangentAngle: normalizeAngle(tangentAngle), effectiveCurvature };
+    }
+
+    // =========================================================================
+    // 2. Optimal Parameterized Solver
+    // Computes the optimal driving commands from global parameterized track info
+    // =========================================================================
+    function executeMathSolver() {
+        keys = { w: false, a: false, s: false, d: false, space: false };
+        
+        let track = getGlobalTrackParams(car.x, car.y);
+        let currentSpeed = Math.hypot(car.vx, car.vy);
+        let ang = normalizeAngle(car.angle);
+
+        // A. Dynamic target speed (analytical solution based on curvature)
+        let targetSpeed = 21 - (track.effectiveCurvature * 8.5); // Straight: max 21, curve: down to 12.5
+
+        // B. Global vector field: compute ideal velocity vector (fluid attractor model)
+        let ex = track.px - car.x;
+        let ey = track.py - car.y; // Cross-track error vector
+        let tx = Math.cos(track.tangentAngle);
+        let ty = Math.sin(track.tangentAngle); // Tangent vector
+        
+        let convergeFactor = 0.12; // Convergence coefficient: pulls the car back onto the track
+        let desiredVx = (tx * targetSpeed) + (ex * convergeFactor);
+        let desiredVy = (ty * targetSpeed) + (ey * convergeFactor);
+        
+        let targetVelAngle = normalizeAngle(Math.atan2(desiredVy, desiredVx));
+
+        // C. Optimal drift pose solver (Target Slip Angle)
+        // Target yaw proportional to effective curvature (max drift angle ~54 degrees)
+        let maxSlip = 0.95; 
+        let targetSlip = track.effectiveCurvature * maxSlip;
+        let targetCarAngle = normalizeAngle(targetVelAngle + targetSlip); // Nose always points slightly toward apex
+
+        // D. Action output (control law)
+        // Throttle and brake
+        if (currentSpeed < targetSpeed - 0.5) keys.w = true;
+        if (currentSpeed > targetSpeed + 1.0) keys.s = true;
+
+        // PD steering control
+        let angleError = normalizeAngle(targetCarAngle - ang);
+        if (angleError > 0.05) keys.d = true;
+        else if (angleError < -0.05) keys.a = true;
+
+        // E. Handbrake logic (traction-breaking differential control)
+        let currentVelAngle = currentSpeed > 1 ? Math.atan2(car.vy, car.vx) : ang;
+        let currentSlip = normalizeAngle(ang - currentVelAngle);
+        
+        // When target drift angle is large but actual slip is insufficient, tap handbrake
+        if (track.effectiveCurvature > 0.3) {
+            if (currentSlip < targetSlip * 0.75 && currentSpeed > 8) {
+                keys.space = true; 
+                keys.w = true; // Maintain power while drifting
+            }
+        }
+
+        // Save visualization data
+        mathVectors = {
+            px: track.px, py: track.py,
+            targetVx: desiredVx, targetVy: desiredVy,
+            targetNoseAngle: targetCarAngle,
+            effCurv: track.effectiveCurvature,
+            errDist: Math.hypot(ex, ey),
+            tSlip: targetSlip, aSlip: currentSlip
+        };
+
+        // Update UI data
+        document.getElementById('t-speed').innerText = currentSpeed.toFixed(1);
+        document.getElementById('t-curv').innerText = track.effectiveCurvature.toFixed(2);
+        document.getElementById('t-err').innerText = mathVectors.errDist.toFixed(1);
+        document.getElementById('t-tslip').innerText = (targetSlip * 180 / Math.PI).toFixed(1);
+        document.getElementById('t-aslip').innerText = (currentSlip * 180 / Math.PI).toFixed(1);
+    }
+
+    function updatePhysics() {
+        if (autoMode) executeMathSolver();
+
+        let track = getGlobalTrackParams(car.x, car.y);
+        let distFromCenter = Math.hypot(car.x - track.px, car.y - track.py);
+        let isOnTrack = distFromCenter <= 80;
+
+        let speed = Math.hypot(car.vx, car.vy);
+        let velAngle = Math.atan2(car.vy, car.vx);
+        let movingBackwards = Math.cos(velAngle - car.angle) < 0 && speed > 1;
+
+        // Steering
+        if (speed > 1) {
+            let steer = 0;
+            if (keys.a) steer = -car.turnSpeed;
+            if (keys.d) steer = car.turnSpeed;
+            car.angle += steer * (movingBackwards ? -1 : 1);
+        }
+
+        // Propulsion force
+        if (keys.w) { car.vx += Math.cos(car.angle) * car.power; car.vy += Math.sin(car.angle) * car.power; }
+        if (keys.s) { car.vx -= Math.cos(car.angle) * car.brakePower; car.vy -= Math.sin(car.angle) * car.brakePower; }
+
+        speed = Math.hypot(car.vx, car.vy);
+        let maxS = isOnTrack ? car.maxSpeed : car.maxSpeed * 0.4;
+        if (speed > maxS) {
+            car.vx = (car.vx / speed) * maxS; car.vy = (car.vy / speed) * maxS;
+            speed = maxS;
+        }
+
+        // --- Slip-angle-based traction model ---
+        let slipAngle = Math.abs(normalizeAngle(car.angle - Math.atan2(car.vy, car.vx)));
+        
+        let traction = isOnTrack ? 0.14 : 0.04; // Base traction
+        if (keys.space) {
+            traction = 0.012; // Handbrake breaks traction, allows lateral slide
+        } else if (slipAngle > 0.35 && speed > 5) {
+            traction = 0.06; // Dynamic traction to sustain drift state
+        }
+
+        // Gradually align velocity vector toward car heading (traction correction)
+        if (speed > 0.5) {
+            let targetVx = Math.cos(car.angle) * speed;
+            let targetVy = Math.sin(car.angle) * speed;
+            car.vx += (targetVx - car.vx) * traction;
+            car.vy += (targetVy - car.vy) * traction;
+        }
+
+        // Drag
+        let drag = isOnTrack ? 0.985 : 0.90; 
+        car.vx *= drag; car.vy *= drag;
+
+        // Position update
+        car.x += car.vx; car.y += car.vy;
+
+        // Particle effects (based on real physics slip calculation)
+        if (isOnTrack && slipAngle > 0.25 && speed > 5) {
+            const cos = Math.cos(car.angle), sin = Math.sin(car.angle);
+            const rX = car.x - cos * 14, rY = car.y - sin * 14;
+            const w1x = rX + sin * 9, w1y = rY - cos * 9;
+            const w2x = rX - sin * 9, w2y = rY + cos * 9;
+
+            let intensity = Math.min(255, slipAngle * 400);
+            skidmarks.push({ x: w1x, y: w1y, life: intensity });
+            skidmarks.push({ x: w2x, y: w2y, life: intensity });
+
+            if (Math.random() < slipAngle) {
+                particles.push({
+                    x: rX + (Math.random()-0.5)*12, y: rY + (Math.random()-0.5)*12,
+                    vx: -car.vx * 0.15 + (Math.random()-0.5), vy: -car.vy * 0.15 + (Math.random()-0.5),
+                    life: 1.0, size: Math.random() * 10 + 5
+                });
+            }
+        }
+
+        // Screen boundary collision (soft bounce, vector field pulls car back)
+        if(car.x < 15) { car.x = 15; car.vx *= -0.5; }
+        if(car.x > canvas.width - 15) { car.x = canvas.width - 15; car.vx *= -0.5; }
+        if(car.y < 15) { car.y = 15; car.vy *= -0.5; }
+        if(car.y > canvas.height - 15) { car.y = canvas.height - 15; car.vy *= -0.5; }
+    }
+
+    function drawTrack() {
+        // Neon Track Aesthetics
+        ctx.strokeStyle = '#0f1722'; ctx.lineWidth = 140; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(350, 200); ctx.lineTo(930, 200);
+        ctx.arc(930, 360, 160, -Math.PI/2, Math.PI/2);
+        ctx.lineTo(350, 520);
+        ctx.arc(350, 360, 160, Math.PI/2, -Math.PI/2);
+        ctx.stroke();
+
+        ctx.lineWidth = 4; ctx.strokeStyle = '#00ffcc'; ctx.setLineDash([15, 25]);
+        
+        ctx.beginPath(); // Outer
+        ctx.moveTo(350, 126); ctx.lineTo(930, 126);
+        ctx.arc(930, 360, 234, -Math.PI/2, Math.PI/2);
+        ctx.lineTo(350, 594);
+        ctx.arc(350, 360, 234, Math.PI/2, -Math.PI/2);
+        ctx.stroke();
+
+        ctx.beginPath(); // Inner
+        ctx.moveTo(350, 274); ctx.lineTo(930, 274);
+        ctx.arc(930, 360, 86, -Math.PI/2, Math.PI/2);
+        ctx.lineTo(350, 446);
+        ctx.arc(350, 360, 86, Math.PI/2, -Math.PI/2);
+        ctx.stroke();
+
+        // Parameterized Math Center Line
+        ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(0, 255, 204, 0.15)'; ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.moveTo(350, 200); ctx.lineTo(930, 200);
+        ctx.arc(930, 360, 160, -Math.PI/2, Math.PI/2);
+        ctx.lineTo(350, 520);
+        ctx.arc(350, 360, 160, Math.PI/2, -Math.PI/2);
+        ctx.stroke();
+    }
+
+    function drawEffects() {
+        for (let i = 0; i < skidmarks.length; i++) {
+            const mark = skidmarks[i];
+            ctx.fillStyle = `rgba(0, 255, 204, ${mark.life / 1000})`; // Neon skidmarks
+            ctx.beginPath(); ctx.arc(mark.x, mark.y, 2.5, 0, Math.PI*2); ctx.fill();
+            mark.life -= 1.2; 
+        }
+        while (skidmarks.length > 0 && skidmarks[0].life <= 0) skidmarks.shift();
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.x += p.vx; p.y += p.vy; p.life -= 0.015; p.size += 0.5;
+            if (p.life <= 0) particles.splice(i, 1);
+            else {
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(150, 200, 255, ${p.life * 0.2})`; ctx.fill();
+            }
+        }
+    }
+
+    function drawCar() {
+        // ==========================================
+        // Visualization: parameterized manifold and vector field
+        // ==========================================
+        if (autoMode) {
+            // 1. Nearest projection point (global manifold locator)
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)'; ctx.lineWidth = 1; ctx.setLineDash([5, 5]);
+            ctx.beginPath(); ctx.moveTo(car.x, car.y); ctx.lineTo(mathVectors.px, mathVectors.py); ctx.stroke();
+            ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(mathVectors.px, mathVectors.py, 4, 0, Math.PI*2); ctx.fill();
+            ctx.setLineDash([]);
+
+            // 2. Blue line: computed target velocity vector (Vector Field Pull)
+            ctx.strokeStyle = '#00aaff'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(car.x, car.y); 
+            ctx.lineTo(car.x + mathVectors.targetVx * 4, car.y + mathVectors.targetVy * 4); ctx.stroke();
+
+            // 3. Pink line: computed optimal car heading (Target Slip Model)
+            ctx.strokeStyle = '#ff00aa'; ctx.lineWidth = 2;
+            let nX = car.x + Math.cos(mathVectors.targetNoseAngle) * 60;
+            let nY = car.y + Math.sin(mathVectors.targetNoseAngle) * 60;
+            ctx.beginPath(); ctx.moveTo(car.x, car.y); ctx.lineTo(nX, nY); ctx.stroke();
+        }
+
+        ctx.save();
+        ctx.translate(car.x, car.y); ctx.rotate(car.angle);
+
+        // Body
+        ctx.fillStyle = car.color; ctx.fillRect(-car.length / 2, -car.width / 2, car.length, car.width);
+        
+        // Cockpit
+        ctx.fillStyle = '#111';
+        ctx.fillRect(-4, -car.width/2 + 2, 12, car.width - 4); 
+        ctx.fillRect(-car.length/2 + 4, -car.width/2 + 2, 6, car.width - 4); 
+
+        // Lights
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(car.length / 2 - 3, -car.width / 2 + 1, 3, 4);
+        ctx.fillRect(car.length / 2 - 3, car.width / 2 - 5, 3, 4);
+        ctx.fillStyle = (keys.s || keys.space) ? '#ff5555' : '#880000';
+        ctx.fillRect(-car.length / 2, -car.width / 2 + 1, 3, 4);
+        ctx.fillRect(-car.length / 2, car.width / 2 - 5, 3, 4);
+
+        ctx.restore();
+    }
+
+    function gameLoop() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        drawTrack();
+        drawEffects();
+        updatePhysics();
+        drawCar();
+        requestAnimationFrame(gameLoop);
+    }
+
+    gameLoop();
+</script>
+</body>
+</html>

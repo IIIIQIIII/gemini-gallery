@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>USV Autonomous Mission</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #1a1a2e;
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+        #game-container {
+            position: relative;
+            box-shadow: 0 0 20px rgba(0, 191, 255, 0.5);
+            border: 2px solid #00bfff;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+            background: linear-gradient(#004a7c, #001f3f);
+        }
+        .ui-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.7);
+            transition: opacity 0.3s;
+        }
+        .hidden {
+            display: none !important;
+        }
+        h1 { margin: 0 0 10px 0; color: #00bfff; text-transform: uppercase; letter-spacing: 2px;}
+        p { margin: 5px 0 20px 0; text-align: center; color: #a0c4ff; line-height: 1.5; }
+        button {
+            pointer-events: auto;
+            padding: 10px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #fff;
+            background-color: #00bfff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            transition: background-color 0.2s;
+        }
+        button:hover { background-color: #009acd; }
+        #hud {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            display: flex;
+            justify-content: space-between;
+            pointer-events: none;
+            font-weight: bold;
+            font-size: 18px;
+            text-shadow: 1px 1px 2px black;
+        }
+        #battery-container {
+            width: 200px;
+            height: 20px;
+            background: rgba(0,0,0,0.5);
+            border: 1px solid white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        #battery-bar {
+            width: 100%;
+            height: 100%;
+            background: #00ff00;
+            transition: width 0.1s, background-color 0.3s;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <canvas id="gameCanvas" width="800" height="600"></canvas>
+        
+        <div id="hud" class="hidden">
+            <div>Score: <span id="scoreDisplay">0</span></div>
+            <div>
+                Power Level
+                <div id="battery-container">
+                    <div id="battery-bar"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="startScreen" class="ui-layer">
+            <h1>USV Operations</h1>
+            <p>Pilot the Unmanned Surface Vehicle.<br>Use <b>W,A,S,D</b> or <b>Arrow Keys</b> to steer.<br>Collect Green Data Buoys to recharge.<br>Avoid drifting Red Naval Mines.</p>
+            <button onclick="startGame()">Deploy USV</button>
+        </div>
+
+        <div id="gameOverScreen" class="ui-layer hidden">
+            <h1 style="color: #ff3333;">Signal Lost</h1>
+            <p>Final Score: <span id="finalScore">0</span></p>
+            <button onclick="startGame()">Redeploy</button>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const startScreen = document.getElementById('startScreen');
+        const gameOverScreen = document.getElementById('gameOverScreen');
+        const hud = document.getElementById('hud');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const batteryBar = document.getElementById('battery-bar');
+
+        // Game State
+        let gameActive = false;
+        let score = 0;
+        let animationId;
+        let frameCount = 0;
+
+        // Input handling
+        const keys = { w: false, a: false, s: false, d: false, ArrowUp: false, ArrowLeft: false, ArrowDown: false, ArrowRight: false };
+        window.addEventListener('keydown', e => { if (keys.hasOwnProperty(e.key)) keys[e.key] = true; });
+        window.addEventListener('keyup', e => { if (keys.hasOwnProperty(e.key)) keys[e.key] = false; });
+
+        // USV (Player) Object
+        const usv = {
+            x: 400, y: 300,
+            width: 24, height: 48, // Slightly wider/longer to accommodate the boat shape
+            angle: 0, speed: 0,
+            maxSpeed: 4, acceleration: 0.1, friction: 0.96, turnSpeed: 0.08,
+            battery: 100, maxBattery: 100, batteryDrain: 0.05
+        };
+
+        // Entities arrays
+        let buoys = [];
+        let mines = [];
+        let particles = [];
+
+        function resetGame() {
+            usv.x = 400; usv.y = 300;
+            usv.angle = -Math.PI / 2; // Face up
+            usv.speed = 0;
+            usv.battery = usv.maxBattery;
+            score = 0;
+            frameCount = 0;
+            buoys = [];
+            mines = [];
+            particles = [];
+            updateHUD();
+        }
+
+        function startGame() {
+            resetGame();
+            startScreen.classList.add('hidden');
+            gameOverScreen.classList.add('hidden');
+            hud.classList.remove('hidden');
+            gameActive = true;
+            loop();
+        }
+
+        function gameOver() {
+            gameActive = false;
+            cancelAnimationFrame(animationId);
+            document.getElementById('finalScore').innerText = score;
+            gameOverScreen.classList.remove('hidden');
+            hud.classList.add('hidden');
+        }
+
+        function spawnEntities() {
+            // Spawn Buoys (Data collection)
+            if (frameCount % 120 === 0 && buoys.length < 5) {
+                buoys.push({
+                    x: Math.random() * (canvas.width - 40) + 20,
+                    y: Math.random() * (canvas.width - 40) + 20,
+                    radius: 12, pulse: 0
+                });
+            }
+
+            // Spawn Mines (Obstacles drifting down)
+            let mineSpawnRate = Math.max(30, 100 - Math.floor(score / 50));
+            if (frameCount % mineSpawnRate === 0) {
+                mines.push({
+                    x: Math.random() * canvas.width,
+                    y: -20,
+                    radius: 15,
+                    speedY: Math.random() * 1.5 + 0.5,
+                    speedX: (Math.random() - 0.5) * 0.5,
+                    rotation: 0
+                });
+            }
+        }
+
+        function createExplosion(x, y, color) {
+            for (let i = 0; i < 15; i++) {
+                particles.push({
+                    x: x, y: y,
+                    vx: (Math.random() - 0.5) * 5,
+                    vy: (Math.random() - 0.5) * 5,
+                    life: 1, color: color
+                });
+            }
+        }
+
+        function update() {
+            frameCount++;
+            
+            // USV Movement Physics
+            let isForward = keys.w || keys.ArrowUp;
+            let isBackward = keys.s || keys.ArrowDown;
+            let isLeft = keys.a || keys.ArrowLeft;
+            let isRight = keys.d || keys.ArrowRight;
+
+            if (isForward) usv.speed += usv.acceleration;
+            if (isBackward) usv.speed -= usv.acceleration / 2; // reverse slower
+            
+            // Apply water friction
+            usv.speed *= usv.friction;
+
+            // Only allow turning if moving
+            if (Math.abs(usv.speed) > 0.1) {
+                let turnDir = usv.speed > 0 ? 1 : -1;
+                if (isLeft) usv.angle -= usv.turnSpeed * turnDir;
+                if (isRight) usv.angle += usv.turnSpeed * turnDir;
+            }
+
+            // Limit speed
+            if (usv.speed > usv.maxSpeed) usv.speed = usv.maxSpeed;
+            if (usv.speed < -usv.maxSpeed/2) usv.speed = -usv.maxSpeed/2;
+
+            // Update position
+            usv.x += Math.cos(usv.angle) * usv.speed;
+            usv.y += Math.sin(usv.angle) * usv.speed;
+
+            // Screen boundaries (wrap around or block)
+            if (usv.x < 15) usv.x = 15;
+            if (usv.x > canvas.width - 15) usv.x = canvas.width - 15;
+            if (usv.y < 15) usv.y = 15;
+            if (usv.y > canvas.height - 15) usv.y = canvas.height - 15;
+
+            // Battery Drain
+            usv.battery -= usv.batteryDrain;
+            if (usv.battery <= 0) gameOver();
+
+            spawnEntities();
+
+            // Update Buoys & Collisions
+            for (let i = buoys.length - 1; i >= 0; i--) {
+                let b = buoys[i];
+                b.pulse += 0.1;
+                
+                let dx = usv.x - b.x;
+                let dy = usv.y - b.y;
+                let dist = Math.sqrt(dx*dx + dy*dy);
+                
+                if (dist < 20 + b.radius) {
+                    score += 100;
+                    usv.battery = Math.min(usv.maxBattery, usv.battery + 20);
+                    createExplosion(b.x, b.y, '#00ff00');
+                    buoys.splice(i, 1);
+                    updateHUD();
+                }
+            }
+
+            // Update Mines & Collisions
+            for (let i = mines.length - 1; i >= 0; i--) {
+                let m = mines[i];
+                m.y += m.speedY;
+                m.x += m.speedX;
+                m.rotation += 0.02;
+
+                if (m.y > canvas.height + 20) {
+                    mines.splice(i, 1);
+                    score += 10; 
+                    updateHUD();
+                    continue;
+                }
+
+                let dx = usv.x - m.x;
+                let dy = usv.y - m.y;
+                let dist = Math.sqrt(dx*dx + dy*dy);
+                
+                if (dist < 18 + m.radius) { 
+                    usv.battery -= 30;
+                    createExplosion(m.x, m.y, '#ff3333');
+                    mines.splice(i, 1);
+                    updateHUD();
+                    // Knockback
+                    usv.speed = -usv.maxSpeed;
+                    if (usv.battery <= 0) gameOver();
+                }
+            }
+
+            // Update particles
+            for (let i = particles.length - 1; i >= 0; i--) {
+                let p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= 0.05;
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+        }
+
+        function draw() {
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw Wake (trail behind boat)
+            if (Math.abs(usv.speed) > 1) {
+                ctx.fillStyle = "rgba(255, 255, 255, 0.2)";
+                ctx.beginPath();
+                // Position wake slightly behind the stern
+                let wakeX = usv.x - Math.cos(usv.angle) * (usv.height / 2 + 5);
+                let wakeY = usv.y - Math.sin(usv.angle) * (usv.height / 2 + 5);
+                ctx.arc(wakeX, wakeY, 5 + Math.random()*4, 0, Math.PI*2);
+                ctx.fill();
+            }
+
+            // Draw Buoys
+            buoys.forEach(b => {
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, b.radius + Math.sin(b.pulse)*3, 0, Math.PI*2);
+                ctx.fillStyle = 'rgba(0, 255, 100, 0.3)';
+                ctx.fill();
+                
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, b.radius - 4, 0, Math.PI*2);
+                ctx.fillStyle = '#00ff66';
+                ctx.fill();
+                ctx.strokeStyle = '#fff';
+                ctx.stroke();
+            });
+
+            // Draw Mines
+            mines.forEach(m => {
+                ctx.save();
+                ctx.translate(m.x, m.y);
+                ctx.rotate(m.rotation);
+                
+                ctx.beginPath();
+                ctx.arc(0, 0, m.radius, 0, Math.PI*2);
+                ctx.fillStyle = '#333';
+                ctx.fill();
+                ctx.strokeStyle = '#ff3333';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                
+                // Spikes
+                ctx.fillStyle = '#ff3333';
+                for(let i=0; i<8; i++) {
+                    ctx.rotate(Math.PI / 4);
+                    ctx.fillRect(m.radius - 2, -2, 6, 4);
+                }
+                ctx.restore();
+            });
+
+            // Draw USV (Realistic Boat Shape)
+            ctx.save();
+            ctx.translate(usv.x, usv.y);
+            ctx.rotate(usv.angle + Math.PI/2); // Adjust so 0 angle faces "up" visually
+
+            // Sensor radar arc (points forward)
+            ctx.beginPath();
+            ctx.moveTo(0, -usv.height/4);
+            ctx.arc(0, -usv.height/4, 90, -Math.PI/2.5, -Math.PI/1.6, true);
+            ctx.fillStyle = "rgba(0, 191, 255, 0.1)";
+            ctx.fill();
+
+            const w = usv.width;
+            const h = usv.height;
+
+            // Draw main hull
+            ctx.beginPath();
+            ctx.moveTo(-w/2, h/2); // Port Stern (back left)
+            ctx.lineTo(w/2, h/2);  // Starboard Stern (back right)
+            ctx.lineTo(w/2, -h/6); // Starboard straight side
+            // Smooth curve to the bow
+            ctx.quadraticCurveTo(w/2, -h/2, 0, -h/2); // Bow point (front center)
+            // Smooth curve back to port side
+            ctx.quadraticCurveTo(-w/2, -h/2, -w/2, -h/6); // Port straight side
+            ctx.closePath();
+            
+            ctx.fillStyle = '#b0c4de'; // Light steel blue hull
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            // Draw inner deck 
+            ctx.beginPath();
+            ctx.moveTo(-w/2 + 3, h/2 - 3);
+            ctx.lineTo(w/2 - 3, h/2 - 3);
+            ctx.lineTo(w/2 - 3, -h/6 + 2);
+            ctx.quadraticCurveTo(w/2 - 3, -h/2 + 4, 0, -h/2 + 3);
+            ctx.quadraticCurveTo(-w/2 + 3, -h/2 + 4, -w/2 + 3, -h/6 + 2);
+            ctx.closePath();
+            ctx.fillStyle = '#4682b4'; // Darker steel blue deck
+            ctx.fill();
+
+            // Center console / Equipment box
+            ctx.fillStyle = '#2f4f4f';
+            ctx.fillRect(-4, -5, 8, 14);
+            
+            // Outboard motor / Water jet at the stern
+            ctx.fillStyle = '#333333';
+            ctx.fillRect(-5, h/2, 10, 6);
+
+            // Payload/Antenna blinking indicator
+            ctx.beginPath();
+            ctx.arc(0, -2, 3, 0, Math.PI*2);
+            // Blinking effect
+            ctx.fillStyle = (frameCount % 60 < 30) ? '#00bfff' : '#005f80';
+            ctx.fill();
+
+            ctx.restore();
+
+            // Draw Particles
+            particles.forEach(p => {
+                ctx.globalAlpha = p.life;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 3, 0, Math.PI*2);
+                ctx.fill();
+            });
+            ctx.globalAlpha = 1.0;
+
+            // Draw environmental scanner overlay (scanline)
+            ctx.fillStyle = "rgba(0, 255, 255, 0.05)";
+            let scanY = (frameCount * 2) % canvas.height;
+            ctx.fillRect(0, scanY, canvas.width, 2);
+        }
+
+        function updateHUD() {
+            scoreDisplay.innerText = score;
+            let batPercent = (usv.battery / usv.maxBattery) * 100;
+            batteryBar.style.width = batPercent + '%';
+            
+            if (batPercent > 60) batteryBar.style.background = '#00ff00';
+            else if (batPercent > 30) batteryBar.style.background = '#ffff00';
+            else batteryBar.style.background = '#ff0000';
+        }
+
+        function loop() {
+            if (!gameActive) return;
+            update();
+            draw();
+            // Constant HUD update for smooth battery bar
+            if(frameCount % 5 === 0) updateHUD();
+            animationId = requestAnimationFrame(loop);
+        }
+
+        // Initial draw for background
+        draw();
+    </script>
+</body>
+</html>
